@@ -1,7 +1,11 @@
+import freelanceIcon from "@/assets/freelance-icon.png";
+import { mdiArrowLeft, mdiArrowRight } from "@mdi/js";
+import Icon from "@mdi/react";
 import clsxm from "@riverfl0w/clsxm";
 import Image, { StaticImageData } from "next/image";
+import Link from "next/link";
 import React, { Suspense } from "react";
-import freelanceIcon from "@/assets/freelance-icon.png";
+import ImageLightbox from "../ImageLightbox";
 
 export default function ProjectContent({
   children,
@@ -11,19 +15,35 @@ export default function ProjectContent({
   className?: string;
 }) {
   return (
-    <section
-      className={clsxm("flex flex-col items-center gap-8 w-full", className)}
+    <article
+      className={clsxm(
+        "flex flex-col gap-6 sm:gap-8 w-full max-w-4xl mx-auto",
+        className
+      )}
     >
       {children}
-    </section>
+    </article>
   );
 }
 
-const Title = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <h2 className="font-bold text-xl sm:text-3xl text-center">{children}</h2>
-  );
-};
+const BackLink = () => (
+  <Link
+    href="/dashboard#projects"
+    className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors self-start py-1.5 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg"
+  >
+    <Icon path={mdiArrowLeft} size={0.8} />
+    <span>Back to Projects</span>
+  </Link>
+);
+
+ProjectContent.BackLink = BackLink;
+
+const Title = ({ children }: { children: React.ReactNode }) => (
+  <h1 className="font-extrabold text-2xl sm:text-4xl text-slate-900 dark:text-white tracking-tight text-center">
+    {children}
+  </h1>
+);
+
 ProjectContent.Title = Title;
 
 const ProjectImg = ({
@@ -33,106 +53,183 @@ const ProjectImg = ({
   src?: StaticImageData | string;
   alt: string;
 }) => (
-  <>
-    {src ? (
-      <Image src={src} alt={alt} height={500} width={500} />
-    ) : (
-      <Image src={freelanceIcon} alt={alt} height={400} width={400} />
-    )}
-  </>
+  <div className="relative w-full max-w-2xl mx-auto aspect-[16/9] rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden p-4">
+    <Image
+      src={src || freelanceIcon}
+      alt={alt}
+      fill
+      sizes="(max-width: 768px) 100vw, 672px"
+      className="object-contain p-4"
+    />
+  </div>
 );
 
 ProjectContent.ProjectImg = ProjectImg;
 
-const Description = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <div className="w-full space-y-4">
-      <h3 className="font-bold text-2xl">Description</h3>
-      <p className="text-justify">{children}</p>
-    </div>
-  );
-};
+const Description = ({ children }: { children: React.ReactNode }) => (
+  <section className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
+    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+      Description
+    </h2>
+    <p className="text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
+      {children}
+    </p>
+  </section>
+);
+
 ProjectContent.Description = Description;
 
-const Achieve = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <div className="w-full space-y-4">
-      <h3 className="font-bold text-2xl">
-        What i have learned from this project
-      </h3>
-      <ul className="list-disc ml-5 text-justify">{children}</ul>
-    </div>
-  );
-};
+const Achieve = ({ children }: { children: React.ReactNode }) => (
+  <section className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
+    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+      What I Learned
+    </h2>
+    <ul className="list-disc pl-5 space-y-2.5 text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
+      {children}
+    </ul>
+  </section>
+);
+
 ProjectContent.Achieve = Achieve;
 
-const Features = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <div className="w-full space-y-4">
-      <h3 className="font-bold text-2xl">
-        This project has the following features
-      </h3>
-      <ul className="list-disc ml-5 text-justify">{children}</ul>
-    </div>
-  );
-};
+const Features = ({ children }: { children: React.ReactNode }) => (
+  <section className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
+    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+      Key Features
+    </h2>
+    <ul className="list-disc pl-5 space-y-2.5 text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
+      {children}
+    </ul>
+  </section>
+);
+
 ProjectContent.Features = Features;
 
 const Documentation = ({
   docs,
 }: {
   docs: { caption: string; src: string; type: "video" | "image" }[];
-}) => {
-  return (
-    <div className="w-full space-y-4">
-      <h3 className="font-bold text-2xl">Documentation</h3>
-      <div className="grid grid-cols-2 gap-4 items-center justify-center">
-        {docs.map((val, i) => {
-          return (
-            <div
-              key={i}
-              className="relative rounded-lg w-[15rem] h-[10rem] md:w-[20rem] md:h-[10rem] flex justify-center"
-            >
-              <Suspense fallback={<div>Loading...</div>}>
-                {val.type === "video" && (
-                  <video
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    aria-label="Video player"
-                  >
-                    <source src={val.src} type="video/webm" />
-                    Your browser does not support the video tag.
-                  </video>
-                )}
-                {val.type === "image" && (
-                  <Image
-                    src={val.src}
-                    alt={val.caption}
-                    fill
-                    className="relative rounded-lg"
-                  />
-                )}
-              </Suspense>
-              <p className="absolute bottom-0 left-0 z-10 w-full bg-black bg-opacity-50 rounded-b-lg text-white p-2 text-center">
+}) => (
+  <section className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
+    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+      Documentation
+    </h2>
+    <div
+      className={
+        docs.length === 1
+          ? "grid grid-cols-1 max-w-2xl mx-auto gap-4"
+          : "grid grid-cols-1 sm:grid-cols-2 gap-5"
+      }
+    >
+      {docs.map((val, i) => (
+        <Suspense
+          key={i}
+          fallback={
+            <div className="w-full aspect-video rounded-xl bg-slate-100 dark:bg-slate-800 animate-pulse" />
+          }
+        >
+          {val.type === "video" ? (
+            <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-black shadow-sm">
+              <video
+                controls
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="w-full aspect-video object-contain"
+                aria-label={val.caption}
+              >
+                <source src={val.src} type="video/webm" />
+                Your browser does not support the video tag.
+              </video>
+              <p className="bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-700 px-4 py-2.5 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 text-center">
                 {val.caption}
               </p>
             </div>
-          );
-        })}
-      </div>
+          ) : (
+            <ImageLightbox
+              src={val.src}
+              alt={val.caption}
+              caption={val.caption}
+              aspectClassName="aspect-[16/10]"
+            />
+          )}
+        </Suspense>
+      ))}
     </div>
-  );
-};
+  </section>
+);
+
 ProjectContent.Documentation = Documentation;
 
-const RelatedLinks = ({ children }: { children: React.ReactNode }) => {
+const RelatedLinks = ({ children }: { children: React.ReactNode }) => (
+  <section className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
+    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+      Related Links
+    </h2>
+    <div className="flex flex-wrap gap-3">{children}</div>
+  </section>
+);
+
+ProjectContent.RelatedLinks = RelatedLinks;
+
+const NavigationProject = ({
+  prev,
+  nextPath,
+}: {
+  prev?: { name: string; pathName: string };
+  nextPath?: { name: string; pathName: string };
+}) => {
+  const resolveHref = (path: string) =>
+    path.startsWith("/") ? path : `/project-details/${path}`;
+
   return (
-    <div className="w-full space-y-4">
-      <h3 className="font-bold text-2xl">Related Links</h3>
-      <ul className="list-disc space-y-4 ml-5 text-justify">{children}</ul>
-    </div>
+    <nav
+      aria-label="Project navigation"
+      className="mt-4 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row justify-between gap-4 w-full"
+    >
+      {prev ? (
+        <Link
+          href={resolveHref(prev.pathName)}
+          className="group flex flex-col gap-1 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 shadow-sm hover:shadow transition-all duration-200 sm:max-w-[48%] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <Icon
+              path={mdiArrowLeft}
+              size={0.65}
+              className="group-hover:-translate-x-0.5 transition-transform"
+            />
+            <span>Previous</span>
+          </span>
+          <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+            {prev.name}
+          </span>
+        </Link>
+      ) : (
+        <div className="hidden sm:block" />
+      )}
+      {nextPath ? (
+        <Link
+          href={resolveHref(nextPath.pathName)}
+          className="group flex flex-col items-start sm:items-end gap-1 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 shadow-sm hover:shadow transition-all duration-200 sm:max-w-[48%] sm:ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <span>Next</span>
+            <Icon
+              path={mdiArrowRight}
+              size={0.65}
+              className="group-hover:translate-x-0.5 transition-transform"
+            />
+          </span>
+          <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors sm:text-right">
+            {nextPath.name}
+          </span>
+        </Link>
+      ) : (
+        <div className="hidden sm:block" />
+      )}
+    </nav>
   );
 };
-ProjectContent.RelatedLinks = RelatedLinks;
+
+ProjectContent.NavigationProject = NavigationProject;

@@ -3,13 +3,17 @@ import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import Icon from "@mdi/react";
-import { mdiArrowRight } from "@mdi/js";
+import { mdiArrowRight, mdiOpenInNew } from "@mdi/js";
 
 interface ProjectCardProps {
   project: ProjectType[number];
 }
 
 export default function ProjectCard({ project }: ProjectCardProps) {
+  const hasLiveDemo = project.relatedLinks?.some(
+    (item) => !item.link.includes("github.com")
+  );
+
   return (
     <Link
       href={`/project-details/${project.pathName}`}
@@ -17,6 +21,12 @@ export default function ProjectCard({ project }: ProjectCardProps) {
     >
       {/* Media Preview Container */}
       <div className="relative aspect-[16/10] w-full bg-slate-100 dark:bg-slate-800/60 overflow-hidden flex items-center justify-center border-b border-slate-100 dark:border-slate-800">
+        {hasLiveDemo && (
+          <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/90 text-white shadow-sm backdrop-blur-sm">
+            <Icon path={mdiOpenInNew} size={0.55} />
+            <span>Live Demo</span>
+          </span>
+        )}
         <Image
           alt={`${project.title} thumbnail`}
           src={project.thumbnail}
@@ -47,7 +57,8 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         {project.features && project.features.length > 0 && (
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300">
-              {project.features.length} {project.features.length === 1 ? "Feature" : "Features"}
+              {project.features.length}{" "}
+              {project.features.length === 1 ? "Feature" : "Features"}
             </span>
             <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:underline">
               Explore Project &rarr;

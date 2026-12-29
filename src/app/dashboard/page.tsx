@@ -7,10 +7,8 @@ import Projects from "./Projects";
 
 const Dashboard = () => {
   return (
-    <div className={clsx("w-full flex flex-col items-center gap-24 lg:gap-36")}>
-      <AnimateOnScroll className="w-full">
-        <Headline />
-      </AnimateOnScroll>
+    <div className={clsx("w-full flex flex-col items-center gap-20 lg:gap-28")}>
+      <Headline />
       <AnimateOnScroll className="w-full">
         <Skills />
       </AnimateOnScroll>

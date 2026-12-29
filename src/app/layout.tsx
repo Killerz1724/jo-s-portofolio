@@ -2,7 +2,7 @@ import Layout from "@/components/Layout";
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
-import { ToastContainer } from "react-toastify";
+import ThemedToastContainer from "@/components/ThemedToastContainer";
 
 const poppins = Poppins({
   weight: ["400", "500", "600", "700", "800", "900"],
@@ -10,7 +10,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Jo's Portofolio",
+  title: "Jo's Portfolio",
   description: "My career's journey",
 };
 
@@ -44,7 +44,7 @@ export default function RootLayout({
         className={`${poppins.className} bg-slate-50 text-slate-900 dark:bg-[#0b0f19] dark:text-slate-100 min-h-screen transition-colors duration-300 antialiased`}
       >
         <Layout>{children}</Layout>
-        <ToastContainer autoClose={false} />
+        <ThemedToastContainer />
       </body>
     </html>
   );

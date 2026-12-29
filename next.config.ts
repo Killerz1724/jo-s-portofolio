@@ -7,10 +7,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        // hostname: "evqrdlwphgtlcoafoaas.supabase.co", // Or your specific Supabase project URL like 'your-project-id.supabase.co'
-        // pathname: "/storage/v1/object/public/**",
-        hostname: "**", // Or your specific Supabase project URL like 'your-project-id.supabase.co'
-        pathname: "**", // Adjust this path if your bucket structure is different
+        hostname: "ik.imagekit.io",
+        pathname: "/h8gwh0hf8/**",
+      },
+      {
+        protocol: "https",
+        hostname: "evqrdlwphgtlcoafoaas.supabase.co",
+        pathname: "/storage/v1/object/public/**",
       },
     ],
   },
@@ -30,7 +33,5 @@ const nextConfig: NextConfig = {
     ];
   },
 };
-
-module.exports = nextConfig;
 
 export default nextConfig;

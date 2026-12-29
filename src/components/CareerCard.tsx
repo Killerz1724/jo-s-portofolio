@@ -38,9 +38,11 @@ const CareerCard: React.FC<CareerCardProps> = ({
   });
 
   const durationText =
-    year > 0
+    year > 0 && month > 0
       ? `${year} yr${year > 1 ? "s" : ""} ${month} mo${month > 1 ? "s" : ""}`
-      : `${month} mo${month > 1 ? "s" : ""}`;
+      : year > 0
+        ? `${year} yr${year > 1 ? "s" : ""}`
+        : `${month} mo${month === 1 ? "" : "s"}`;
 
   return (
     <div className="group flex flex-col w-full h-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:shadow-blue-500/10 hover:-translate-y-1.5 transition-all duration-300 p-6 justify-between">
@@ -73,10 +75,10 @@ const CareerCard: React.FC<CareerCardProps> = ({
             size={0.65}
             className="text-slate-400 flex-shrink-0"
           />
-          <span>
+          <span className="capitalize">
             {duration.start} – {duration.end}
           </span>
-          <span className="text-slate-300 dark:text-slate-600">•</span>
+          <span className="text-slate-300 dark:text-slate-600">&bull;</span>
           <span className="font-medium text-slate-600 dark:text-slate-300">
             {durationText}
           </span>
@@ -99,7 +101,7 @@ const CareerCard: React.FC<CareerCardProps> = ({
       <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
         <Link
           href={`/career-details/${pathName}`}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md py-1 px-2 hover:bg-blue-50 dark:hover:bg-blue-950/40"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 group-hover:text-blue-700 dark:group-hover:text-blue-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md py-2 px-3 min-h-[40px] hover:bg-blue-50 dark:hover:bg-blue-950/40"
         >
           <span>View Experience Details</span>
           <Icon

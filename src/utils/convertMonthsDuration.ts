@@ -30,16 +30,20 @@ export const convertMonthDuration = ({
   const monthEnd =
     months.findIndex((val) => val === splitEnd[0].toLowerCase()) + 1;
 
-  const yearStart = Number(splitStart[1].toLowerCase());
-  const yearEnd = splitEnd[1] && Number(splitEnd[1].toLowerCase());
-
   const monthNow = new Date().getMonth() + 1;
   const yearNow = new Date().getFullYear();
 
-  const durMont =
-    monthEnd === 0 ? monthNow - monthStart : monthEnd - monthStart;
+  const startYear = Number(splitStart[1]);
+  const endYear = splitEnd[1] ? Number(splitEnd[1]) : yearNow;
+  const effectiveEndMonth = monthEnd === 0 ? monthNow : monthEnd;
 
-  const durYear = yearEnd ? yearEnd - yearStart : yearNow - yearStart;
+  const totalMonths = Math.max(
+    0,
+    (endYear - startYear) * 12 + (effectiveEndMonth - monthStart)
+  );
 
-  return { month: durMont > 0 ? durMont : durMont * -1, year: durYear };
+  return {
+    year: Math.floor(totalMonths / 12),
+    month: totalMonths % 12,
+  };
 };

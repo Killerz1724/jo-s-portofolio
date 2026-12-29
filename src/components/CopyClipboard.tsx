@@ -1,29 +1,49 @@
 "use client";
+import clsxm from "@riverfl0w/clsxm";
 import Icon from "@mdi/react";
 import Notify from "./CustomToast";
+
+interface CopyClipboardProps {
+  leftIcon?: string;
+  displayText: string | null;
+  textCopy: string;
+  className?: string;
+  ariaLabel?: string;
+  iconSize?: number;
+}
 
 export default function CopyClipboard({
   leftIcon,
   displayText,
   textCopy,
-}: {
-  leftIcon?: string;
-  displayText: string | null;
-  textCopy: string;
-}) {
+  className,
+  ariaLabel,
+  iconSize = 1.2,
+}: CopyClipboardProps) {
   async function handleClick() {
     try {
       await navigator.clipboard.writeText(textCopy);
-    } catch (error: unknown) {
-      Notify({ message: error as string });
-    } finally {
       Notify({ message: "Copied to clipboard" });
+    } catch (error: unknown) {
+      Notify({
+        message:
+          error instanceof Error ? error.message : "Failed to copy to clipboard",
+      });
     }
   }
+
   return (
-    <span className="hover:cursor-pointer " onClick={handleClick}>
-      {leftIcon && <Icon path={leftIcon} size={2} color={"#2563eb"} />}
+    <button
+      type="button"
+      onClick={handleClick}
+      aria-label={ariaLabel || `Copy ${textCopy} to clipboard`}
+      className={clsxm(
+        "inline-flex items-center justify-center cursor-pointer",
+        className
+      )}
+    >
+      {leftIcon && <Icon path={leftIcon} size={iconSize} color="currentColor" />}
       {displayText}
-    </span>
+    </button>
   );
 }
