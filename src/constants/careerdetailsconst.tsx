@@ -1,5 +1,5 @@
-import seaLabIcon from "@/assets/seo-logo.png";
 import bangkitLogo from "@/assets/bangkit-logo.png";
+import seaLabIcon from "@/assets/seo-logo.png";
 import { coloursTagSelection } from "@/components/SkillTag";
 import { StaticImageData } from "next/image";
 
@@ -7,6 +7,7 @@ export type AddtionalSection = {
   titleSection: string;
   content: string[];
 }[];
+
 type careersType = {
   id: number;
   description: string;
@@ -43,14 +44,14 @@ export const Careers: careersType[] = [
     src: seaLabIcon,
     title: "Software Engineering Bootcamp",
     description:
-      "Labs Bootcamp is a four-months focused training program covering the software engineering fundamentals, best coding practices on common tech stacks and tools used in the enterprise development centre, as well as near-the-job training through simulated projects by the end of the internship.",
+      "A four-month intensive training program covering software engineering fundamentals, enterprise best practices, common full-stack technologies, and near-the-job training through simulated team projects.",
     position: "Trainee",
     achivements: [
-      "Learned and developed dynamic responsive web interfaces using React, TypeScript, and Tailwind CSS, also learned about using modern frameworks like Nextjs in the project",
-      "Integrated RESTful APIs to handle real-time data, ensuring seamless communication between the backend and frontend",
-      "Have learned about optimizing frontend by monitoring performance using tools like lighthouse and bunde analyzer",
-      "Learned and Built backend APIs with Golang, focusing on clean architecture and efficient data handling",
-      "Worked with databases using PostgreSQL to design and query relational data models",
+      "Built dynamic, responsive web interfaces using React, TypeScript, Tailwind CSS, and Next.js.",
+      "Integrated RESTful APIs to handle real-time data flows between backend services and frontend views.",
+      "Profiled and optimized frontend performance using Lighthouse and bundle analysis tools.",
+      "Engineered backend REST APIs in Golang with a focus on clean architecture and maintainable data handling.",
+      "Designed and queried relational schemas in PostgreSQL for transactional application features.",
     ],
     documentations: [
       {
@@ -60,37 +61,34 @@ export const Careers: careersType[] = [
     ],
     additionalSection: [
       {
-        titleSection: "TechStack/Libraries Frontend",
+        titleSection: "Frontend Tech Stack & Libraries",
         content: [
-          "Used react-hook-form for form handling in the group project such as login and register form",
-          "Used shadcn/ui for UI components such as carousel from embla-carousel for promotion banner",
-          "Used react-query for data fetching and caching such as fetching products from API",
-          "Used zustand for state management such as cart",
-          "Used axios for HTTP requests and error handling such as post, update, and delete API",
-          "Used toastify for notification such as success, error, and warning",
+          "Managed authentication forms (login and registration) with react-hook-form.",
+          "Built reusable UI components with shadcn/ui, including an Embla-powered promotion carousel.",
+          "Handled server-state fetching and caching with React Query.",
+          "Implemented global client state management (such as shopping cart workflows) with Zustand.",
+          "Structured HTTP requests and API error handling using Axios.",
+          "Integrated user feedback notifications (success, error, and warning states) with react-toastify.",
         ],
       },
       {
-        titleSection: "TechStack/Libraries Backend",
+        titleSection: "Backend Tech Stack & Libraries",
         content: [
-          "Used Golang for backend development",
-          "Used PostgreSQL for database management",
-          "Used Gin for web framework",
-          "Used JWT for authentication",
+          "Developed backend services in Golang.",
+          "Managed relational persistence with PostgreSQL.",
+          "Built REST API routing and middleware using the Gin framework.",
+          "Secured protected endpoints with JWT authentication.",
         ],
       },
     ],
     tags: [
-      {
-        text: "Golang",
-        color: "darkBlue",
-      },
-      { text: "Tailwind", color: "lightBlue" },
-      { text: "Typescript", color: "darkBlue" },
+      { text: "Golang", color: "darkBlue" },
+      { text: "Tailwind CSS", color: "lightBlue" },
+      { text: "TypeScript", color: "darkBlue" },
       { text: "React", color: "lightBlue" },
-      { text: "NextJs", color: "red" },
+      { text: "Next.js", color: "red" },
     ],
-    duration: { start: "february 2025", end: "july 2025" },
+    duration: { start: "February 2025", end: "July 2025" },
     pathName: "sea-lab",
   },
   {
@@ -98,17 +96,17 @@ export const Careers: careersType[] = [
     alt: "freelance-icon",
     position: "Frontend Developer",
     achivements: [
-      "Collaborated with a team to develop a Quran recitation report web application",
-      "Implemented and integrated a RESTful API for the registration page using Formik for form handling and submission",
-      "Developed a circular progress bar that dynamically updates based on backend data",
-      "Embedded YouTube videos into the application",
-      "Integrated a carousel using Framer Motion for smooth animations",
+      "Collaborated with a cross-functional team to deliver a Quran recitation report web application.",
+      "Integrated RESTful APIs for user registration flows using Formik for form state and validation.",
+      "Built a dynamic circular progress indicator driven by live backend progress data.",
+      "Embedded curated YouTube learning content directly within the application interface.",
+      "Implemented smooth carousel interactions and transitions using Framer Motion.",
     ],
     description:
-      "A one month freelance project designing and building a quran recitation report web app.",
+      "A one-month freelance engagement focused on designing and developing a Quran recitation report web application.",
     tags: [
-      { text: "Tailwind", color: "lightBlue" },
-      { text: "Typescript", color: "darkBlue" },
+      { text: "Tailwind CSS", color: "lightBlue" },
+      { text: "TypeScript", color: "darkBlue" },
       { text: "React", color: "lightBlue" },
     ],
     documentations: [
@@ -135,32 +133,32 @@ export const Careers: careersType[] = [
         embededLink: true,
       },
       {
-        caption: "Github Repository",
+        caption: "GitHub Repository",
         link: "https://github.com/Bismillah-Cuan-2/forsikatel-frontend/tree/dev",
       },
     ],
     title: "Quran Recitation Report Web (Freelance)",
-    duration: { start: "february 2025", end: "march 2025" },
+    duration: { start: "February 2025", end: "March 2025" },
     pathName: "freelance-forsikatel",
   },
   {
     id: 3,
     alt: "bangkit logo",
     src: bangkitLogo,
-    position: "Machine learning cohort",
+    position: "Machine Learning Cohort",
     achivements: [
-      "Achieved the TensorFlow Developer Certificate",
-      "Help designed a Nutrition Monitor AI-based app as part of a team-based project",
-      "Scraping Nutrition value food as datasets",
+      "Earned the TensorFlow Developer Certificate.",
+      "Co-designed an AI-based Nutrition Monitor application as part of a multidisciplinary capstone team.",
+      "Scraped and prepared nutritional food value datasets to support model training.",
     ],
     description:
-      "Program that sharpen individual learning and a team-based final project. 5 months program engaging in asynchronous classes via Dicoding Academy and Coursera, with access to expert consultation through discussion forums. The program offers a Machine Learning focused material, capstone project, and preparation for global certification exams upon completion.",
+      "A five-month career readiness program combining asynchronous Machine Learning coursework on Dicoding Academy and Coursera, mentor-led discussion forums, global certification preparation, and a team-based capstone project.",
     tags: [
-      { text: "Tensorflow", color: "orange" },
+      { text: "TensorFlow", color: "orange" },
       { text: "Python", color: "darkBlue" },
     ],
     title: "Bangkit Academy: Machine Learning Path",
-    duration: { start: "february 2023", end: "july 2023" },
+    duration: { start: "February 2023", end: "July 2023" },
     pathName: "bangkit-ml",
   },
 ];

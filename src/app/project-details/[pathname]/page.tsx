@@ -28,6 +28,7 @@ export default function ProjectDetailsPage({
         alt={`${project.title} thumbnail`}
         src={project.thumbnail}
       />
+      <ProjectContent.TechStack tags={project.techStack} />
       <ProjectContent.Description>
         {project.description}
       </ProjectContent.Description>

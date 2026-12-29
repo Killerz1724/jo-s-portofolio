@@ -10,6 +10,7 @@ import {
 } from "@mdi/js";
 import Icon from "@mdi/react";
 import clsx from "clsx";
+import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
@@ -39,6 +40,7 @@ const navItems = [
 
 const SideBar: React.FC<SideBarProps> = ({ onClose }) => {
   const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
   const [scrollSection, setScrollSection] = useState<string>("headline");
 
   useEffect(() => {
@@ -79,8 +81,26 @@ const SideBar: React.FC<SideBarProps> = ({ onClose }) => {
 
   if (onClose) {
     return (
-      <aside
-        className="fixed inset-y-0 left-0 z-50 w-64 max-w-[80vw] bg-blue-600/95 dark:bg-slate-900/95 border-r border-blue-500/30 dark:border-slate-800 shadow-2xl backdrop-blur-md text-white p-5 flex flex-col gap-2"
+      <motion.aside
+        initial={{ x: "-100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "-100%" }}
+        transition={
+          prefersReducedMotion
+            ? { duration: 0.01 }
+            : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+        }
+        drag="x"
+        dragDirectionLock
+        dragConstraints={{ left: -280, right: 0 }}
+        dragElastic={{ left: 0.1, right: 0 }}
+        dragSnapToOrigin
+        onDragEnd={(_, info) => {
+          if (info.offset.x < -70 || info.velocity.x < -300) {
+            onClose();
+          }
+        }}
+        className="fixed inset-y-0 left-0 z-[60] w-64 max-w-[80vw] h-[100dvh] overflow-y-auto bg-blue-600 dark:bg-slate-900 border-r border-blue-500/30 dark:border-slate-800 shadow-2xl text-white p-5 flex flex-col gap-2 lg:hidden touch-pan-y"
         aria-label="Mobile Navigation"
       >
         <div className="flex items-center justify-between pb-4 mb-2 border-b border-white/15 dark:border-slate-800">
@@ -122,7 +142,7 @@ const SideBar: React.FC<SideBarProps> = ({ onClose }) => {
             );
           })}
         </nav>
-      </aside>
+      </motion.aside>
     );
   }
 

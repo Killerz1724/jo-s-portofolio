@@ -6,6 +6,7 @@ import Image, { StaticImageData } from "next/image";
 import Link from "next/link";
 import React, { Suspense } from "react";
 import ImageLightbox from "../ImageLightbox";
+import SkillTag, { coloursTagSelection } from "../SkillTag";
 
 export default function ProjectContent({
   children,
@@ -66,6 +67,28 @@ const ProjectImg = ({
 
 ProjectContent.ProjectImg = ProjectImg;
 
+const TechStack = ({
+  tags,
+}: {
+  tags: {
+    text: string;
+    color: (typeof coloursTagSelection)[number];
+  }[];
+}) => (
+  <div className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm flex flex-wrap gap-2 items-center">
+    <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">
+      Tech Stack
+    </span>
+    <div className="flex flex-wrap gap-2">
+      {tags.map((val, i) => (
+        <SkillTag key={i} text={val.text} color={val.color} />
+      ))}
+    </div>
+  </div>
+);
+
+ProjectContent.TechStack = TechStack;
+
 const Description = ({ children }: { children: React.ReactNode }) => (
   <section className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
     <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
@@ -82,7 +105,7 @@ ProjectContent.Description = Description;
 const Achieve = ({ children }: { children: React.ReactNode }) => (
   <section className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
     <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-      What I Learned
+      Engineering Highlights
     </h2>
     <ul className="list-disc pl-5 space-y-2.5 text-sm sm:text-base leading-relaxed text-slate-700 dark:text-slate-300">
       {children}

@@ -1,8 +1,14 @@
+import { coloursTagSelection } from "@/components/SkillTag";
+
 export type ProjectType = {
   id: number;
   title: string;
   thumbnail: string;
   description: string;
+  techStack: {
+    text: string;
+    color: (typeof coloursTagSelection)[number];
+  }[];
   achieve: string[];
   features: string[];
   documentation: {
@@ -24,13 +30,18 @@ export const Projects: ProjectType = [
     thumbnail:
       "https://evqrdlwphgtlcoafoaas.supabase.co/storage/v1/object/public/projects/keeper-app/Keeper_App_Home.png",
     description:
-      "Keeper App is a simple note-taking application built with React and JavaScript. It allows users to quickly create and save their notes.",
-    achieve: [
-      "Learn React and JavaScript",
-      "Learn useState behaviour and how to update the state",
-      "Learn how to store object and update the object in the state",
+      "A lightweight note-taking web application built with React and JavaScript for quickly creating and organizing personal notes.",
+    techStack: [
+      { text: "React", color: "lightBlue" },
+      { text: "JavaScript", color: "orange" },
+      { text: "CSS", color: "darkBlue" },
     ],
-    features: ["User can create and save notes"],
+    achieve: [
+      "Built reusable React UI components with clean unidirectional data flow in JavaScript.",
+      "Managed reactive note collections using React useState with immutable state updates.",
+      "Structured object-based note state handling for reliable creation and instant rendering.",
+    ],
+    features: ["Create and save personal notes with instant UI updates"],
     documentation: [
       {
         caption: "Demonstration how to use",
@@ -40,7 +51,7 @@ export const Projects: ProjectType = [
     ],
     relatedLinks: [
       {
-        caption: "Github",
+        caption: "GitHub",
         link: "https://github.com/Killerz1724/Keeper-App",
       },
     ],
@@ -52,25 +63,31 @@ export const Projects: ProjectType = [
     thumbnail:
       "https://evqrdlwphgtlcoafoaas.supabase.co/storage/v1/object/public/projects/ewallet-app/TejoflowLogo-Orange.png",
     description:
-      "Tejoflow is the smart, modern e-wallet designed to keep your finances flowing with ease. Whether you’re checking your balance, tracking expenses, or transferring money, Tejoflow gives you full control in one sleek app.",
+      "A full-stack e-wallet web application designed for seamless balance management, expense tracking, multi-currency exchange rates, and peer-to-peer transfers.",
+    techStack: [
+      { text: "Next.js", color: "red" },
+      { text: "TypeScript", color: "darkBlue" },
+      { text: "Redux", color: "purple" },
+      { text: "shadcn/ui", color: "lightBlue" },
+      { text: "Golang", color: "darkBlue" },
+      { text: "Supabase", color: "green" },
+    ],
     achieve: [
-      "Expand my experiennce, tools, and knowledge on Nextjs framework",
-      "Implement server side actions such as form handling actions",
-      "Implement middleware for route protection",
-      "Implement redux and redux presist",
-      "Exploring and changing shadcn/ui components",
-      "Exploring golang tools such as cron as scheduler",
-      "Able to change images through cloud platform such as Supabase",
+      "Architected a full-stack web application on the Next.js App Router using Server Actions for form handling.",
+      "Implemented middleware-based route protection to secure authenticated user workflows.",
+      "Configured predictable client state management and persistence with Redux and Redux Persist.",
+      "Customized accessible, reusable UI components built with shadcn/ui.",
+      "Integrated Golang scheduled background jobs using cron for automated backend routines.",
+      "Built cloud-backed profile image uploads and asset management with Supabase Storage.",
     ],
     features: [
-      "User can login and register",
-      "User can reset their password",
-      "User can customized their profile picture",
-      "User can see their balance, monthly income, and monthly expenses",
-      "User can use and see exchange rates between currencies",
-      "User can transfer money to other users",
-      "User can see their transaction history by filters",
-      "User can top up their balance",
+      "Account registration, login, and password reset workflows",
+      "Custom profile picture upload backed by cloud storage",
+      "Real-time balance overview with monthly income and expense tracking",
+      "Multi-currency exchange rate conversion and lookup",
+      "Peer-to-peer fund transfers between registered users",
+      "Filterable transaction history log",
+      "Wallet balance top-up workflow",
     ],
     documentation: [
       {
@@ -81,11 +98,11 @@ export const Projects: ProjectType = [
     ],
     relatedLinks: [
       {
-        caption: "TRY IT NOW!",
+        caption: "Live Demo",
         link: "https://tejoflow.tejofolio.xyz/",
       },
       {
-        caption: "Github",
+        caption: "GitHub",
         link: "https://github.com/Killerz1724/E-wallett-app",
       },
     ],
