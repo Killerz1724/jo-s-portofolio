@@ -1,54 +1,63 @@
 import CareerContent from "@/components/careerContentcComp/CareerContent";
-import { Careers } from "@/constants/careerdetailsconst";
+import { resolveAssetImage } from "@/lib/asset-registry";
+import { getPublishedCareers } from "@/lib/portfolio-data";
 import { mdiOpenInNew } from "@mdi/js";
 import Icon from "@mdi/react";
 import { notFound } from "next/navigation";
-import { use } from "react";
 
-export default function CareerDetailsPage({
+export const revalidate = 60;
+export const dynamicParams = true;
+
+export default async function CareerDetailsPage({
   params,
 }: {
   params: Promise<{ pathname: string }>;
 }) {
-  const { pathname } = use(params);
-  const currentIndex = Careers.findIndex((val) => val.pathName === pathname);
+  const { pathname } = await params;
+  const careers = await getPublishedCareers();
+  const currentIndex = careers.findIndex((val) => val.slug === pathname);
 
   if (currentIndex === -1) {
     notFound();
   }
 
-  const res = Careers[currentIndex];
+  const res = careers[currentIndex];
 
   return (
     <CareerContent>
       <CareerContent.BackLink />
       <CareerContent.Title>{res.title}</CareerContent.Title>
-      <CareerContent.CareerImg src={res.src} alt={res.alt} />
+      <CareerContent.CareerImg
+        src={resolveAssetImage(res.logoUrl)}
+        alt={res.logoAlt}
+      />
 
       <div className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <CareerContent.Position>{res.position}</CareerContent.Position>
-          <CareerContent.Duration duration={res.duration} />
+          <CareerContent.Duration
+            duration={{ start: res.startDate, end: res.endDate }}
+          />
         </div>
         <CareerContent.SkillTags tags={res.tags} />
       </div>
 
       <CareerContent.Description>{res.description}</CareerContent.Description>
       <CareerContent.Achieve>
-        {res.achivements.map((val, i) => (
+        {res.achievements.map((val, i) => (
           <li key={i}>{val}</li>
         ))}
       </CareerContent.Achieve>
 
-      {res.additionalSection && (
-        <CareerContent.AdditionalSection contents={res.additionalSection} />
+      {res.additionalSections.length > 0 && (
+        <CareerContent.AdditionalSection contents={res.additionalSections} />
       )}
 
-      {res.documentations && (
+      {res.documentations.length > 0 && (
         <CareerContent.Documentation docs={res.documentations} />
       )}
 
-      {res.relatedLinks && (
+      {res.relatedLinks.length > 0 && (
         <CareerContent.RelatedLinks>
           {res.relatedLinks.map((val, i) => (
             <li key={i} className="space-y-2">
@@ -77,7 +86,11 @@ export default function CareerDetailsPage({
                   href={val.link}
                 >
                   <span>{val.link}</span>
-                  <Icon path={mdiOpenInNew} size={0.65} className="flex-shrink-0" />
+                  <Icon
+                    path={mdiOpenInNew}
+                    size={0.65}
+                    className="flex-shrink-0"
+                  />
                 </a>
               )}
             </li>
@@ -89,16 +102,16 @@ export default function CareerDetailsPage({
         prev={
           currentIndex > 0
             ? {
-                name: Careers[currentIndex - 1].title,
-                pathName: Careers[currentIndex - 1].pathName,
+                name: careers[currentIndex - 1].title,
+                pathName: careers[currentIndex - 1].slug,
               }
             : undefined
         }
         nextPath={
-          currentIndex < Careers.length - 1
+          currentIndex < careers.length - 1
             ? {
-                name: Careers[currentIndex + 1].title,
-                pathName: Careers[currentIndex + 1].pathName,
+                name: careers[currentIndex + 1].title,
+                pathName: careers[currentIndex + 1].slug,
               }
             : undefined
         }
@@ -108,5 +121,6 @@ export default function CareerDetailsPage({
 }
 
 export async function generateStaticParams() {
-  return Careers.map((val) => ({ pathname: val.pathName }));
+  const careers = await getPublishedCareers();
+  return careers.map((val) => ({ pathname: val.slug }));
 }

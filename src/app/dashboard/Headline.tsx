@@ -1,4 +1,5 @@
 import FileLink from "@/components/FileLink";
+import { getProfile } from "@/lib/portfolio-data";
 import {
   mdiArrowRight,
   mdiCheckDecagram,
@@ -10,13 +11,9 @@ import Icon from "@mdi/react";
 import Image from "next/image";
 import Link from "next/link";
 
-const proofChips = [
-  { label: "Next.js & TypeScript" },
-  { label: "Golang & PostgreSQL" },
-  { label: "TensorFlow Certified", icon: mdiCheckDecagram },
-];
+const Headline = async () => {
+  const profile = await getProfile();
 
-const Headline = () => {
   return (
     <section
       id="headline"
@@ -25,46 +22,42 @@ const Headline = () => {
       <div className="flex flex-col items-center lg:items-start gap-4 w-full lg:w-7/12">
         <div className="space-y-1.5 text-center lg:text-left">
           <p className="text-sm font-semibold text-blue-600 dark:text-blue-400 tracking-wide">
-            Hello Comrade! I&apos;m
+            {profile.greeting}
           </p>
           <h1 className="font-black text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white tracking-tight leading-tight">
-            Tejo Rifqi Hananto
+            {profile.fullName}
           </h1>
           <p className="text-base sm:text-lg font-semibold text-slate-700 dark:text-slate-300">
-            Software Engineer &mdash; Full-Stack Web &amp; Machine Learning
+            {profile.roleSubtitle}
           </p>
         </div>
 
         <p className="text-center lg:text-left text-slate-600 dark:text-slate-400 text-sm sm:text-base leading-relaxed max-w-prose">
-          Biomedical Engineering graduate passionate about building reliable
-          full-stack web applications and practical machine learning systems.
-          Focused on clean architecture, responsive user experiences, and
-          technology that improves everyday life.
+          {profile.bio}
         </p>
 
-        <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
-          {proofChips.map((chip) => (
-            <span
-              key={chip.label}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-900/40"
-            >
-              {chip.icon && (
-                <Icon
-                  path={chip.icon}
-                  size={0.65}
-                  className="text-blue-600 dark:text-blue-400 flex-shrink-0"
-                />
-              )}
-              <span>{chip.label}</span>
-            </span>
-          ))}
-        </div>
+        {profile.proofChips.length > 0 && (
+          <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
+            {profile.proofChips.map((chip) => (
+              <span
+                key={chip.label}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-900/40"
+              >
+                {chip.iconKey === "check" && (
+                  <Icon
+                    path={mdiCheckDecagram}
+                    size={0.65}
+                    className="text-blue-600 dark:text-blue-400 flex-shrink-0"
+                  />
+                )}
+                <span>{chip.label}</span>
+              </span>
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
-          <FileLink
-            leftIcon={mdiFile}
-            link="https://ik.imagekit.io/h8gwh0hf8/jo-s-portfolio/CV_Tejo%20Rifqi%20Hananto.pdf"
-          >
+          <FileLink leftIcon={mdiFile} link={profile.cvUrl}>
             See My CV
           </FileLink>
           <Link
@@ -78,7 +71,7 @@ const Headline = () => {
 
         <div className="flex items-center gap-2.5 pt-1">
           <Link
-            href="/linkedin"
+            href={profile.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn Profile"
@@ -87,7 +80,7 @@ const Headline = () => {
             <Icon path={mdiLinkedin} size={1} />
           </Link>
           <Link
-            href="https://github.com/Killerz1724"
+            href={profile.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub Profile"
@@ -101,8 +94,8 @@ const Headline = () => {
       <div className="flex flex-col w-full lg:w-5/12 items-center justify-center lg:justify-end">
         <div className="relative rounded-3xl overflow-hidden border-4 border-slate-100 dark:border-slate-800 shadow-xl dark:shadow-blue-500/5 bg-slate-50 dark:bg-slate-900/50">
           <Image
-            src="https://ik.imagekit.io/h8gwh0hf8/jo-s-portfolio/Tejo_2.png"
-            alt="Tejo Rifqi Hananto photo"
+            src={profile.photoUrl}
+            alt={`${profile.fullName} photo`}
             width={320}
             height={320}
             preload

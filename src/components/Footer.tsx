@@ -1,3 +1,4 @@
+import { getProfile } from "@/lib/portfolio-data";
 import {
   mdiForum,
   mdiGithub,
@@ -13,8 +14,10 @@ import Tooltip from "./Tooltip";
 const iconButtonClass =
   "size-11 flex items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-blue-50 dark:hover:bg-slate-800 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500";
 
-const Footer = () => {
+const Footer = async () => {
+  const profile = await getProfile();
   const yearNow = new Date().getFullYear();
+
   return (
     <footer
       id="contact"
@@ -44,7 +47,7 @@ const Footer = () => {
           <div className="flex items-center gap-3">
             <Tooltip text="LinkedIn" position="top">
               <Link
-                href="/linkedin"
+                href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn Profile"
@@ -53,19 +56,19 @@ const Footer = () => {
                 <Icon path={mdiLinkedin} size={1.1} />
               </Link>
             </Tooltip>
-            <Tooltip text="rifqihananto50@gmail.com" position="top">
+            <Tooltip text={profile.email} position="top">
               <CopyClipboard
                 className={iconButtonClass}
-                ariaLabel="Copy email address rifqihananto50@gmail.com"
+                ariaLabel={`Copy email address ${profile.email}`}
                 displayText={null}
-                textCopy="rifqihananto50@gmail.com"
+                textCopy={profile.email}
                 leftIcon={mdiGmail}
                 iconSize={1.1}
               />
             </Tooltip>
             <Tooltip text="WhatsApp" position="top">
               <Link
-                href="https://wa.me/6281313568703"
+                href={profile.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp Contact"
@@ -76,7 +79,7 @@ const Footer = () => {
             </Tooltip>
             <Tooltip text="GitHub" position="top">
               <Link
-                href="https://github.com/Killerz1724"
+                href={profile.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub Profile"

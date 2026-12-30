@@ -1,9 +1,12 @@
 import CareerCard from "@/components/CareerCard";
-import { Careers } from "@/constants/careerdetailsconst";
+import { resolveAssetImage } from "@/lib/asset-registry";
+import { getPublishedCareers } from "@/lib/portfolio-data";
 import { mdiBriefcase } from "@mdi/js";
 import Icon from "@mdi/react";
 
-const Career = () => {
+const Career = async () => {
+  const careers = await getPublishedCareers();
+
   return (
     <section
       id="career"
@@ -18,20 +21,18 @@ const Career = () => {
         </span>
       </div>
       <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-4 items-stretch">
-        {Careers.map((val) => {
-          return (
-            <CareerCard
-              key={val.id}
-              alt={val.alt}
-              duration={val.duration}
-              pathName={val.pathName}
-              position={val.position}
-              tags={val.tags}
-              title={val.title}
-              src={val.src}
-            />
-          );
-        })}
+        {careers.map((val) => (
+          <CareerCard
+            key={val.slug}
+            alt={val.logoAlt}
+            duration={{ start: val.startDate, end: val.endDate }}
+            pathName={val.slug}
+            position={val.position}
+            tags={val.tags}
+            title={val.title}
+            src={resolveAssetImage(val.logoUrl)}
+          />
+        ))}
       </div>
     </section>
   );

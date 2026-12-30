@@ -1,9 +1,14 @@
+import ProjectCard from "@/components/ProjectCard";
+import { getProfile, getPublishedProjects } from "@/lib/portfolio-data";
 import { mdiFileDocumentMultiple, mdiGithub, mdiOpenInNew } from "@mdi/js";
 import Icon from "@mdi/react";
-import { Projects as ProjectList } from "@/constants/projectconstant";
-import ProjectCard from "@/components/ProjectCard";
 
-export default function Projects() {
+export default async function Projects() {
+  const [projects, profile] = await Promise.all([
+    getPublishedProjects(),
+    getProfile(),
+  ]);
+
   return (
     <section
       id="projects"
@@ -19,15 +24,27 @@ export default function Projects() {
       </div>
 
       <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-4">
-        {ProjectList.map((val) => {
-          return <ProjectCard key={val.id} project={val} />;
-        })}
+        {projects.map((val) => (
+          <ProjectCard
+            key={val.slug}
+            project={{
+              title: val.title,
+              thumbnail: val.thumbnailUrl,
+              description: val.description,
+              techStack: val.techStack,
+              relatedLinks: val.relatedLinks,
+              liveLink: val.liveLink,
+              isLiveAvailable: val.isLiveAvailable,
+              pathName: val.slug,
+            }}
+          />
+        ))}
       </div>
 
       <p className="inline-flex flex-wrap items-center justify-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-400 mt-4 text-center">
         <span>Want to see more?</span>
         <a
-          href="https://github.com/Killerz1724"
+          href={profile.githubUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 font-semibold text-blue-600 dark:text-blue-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-md px-1"

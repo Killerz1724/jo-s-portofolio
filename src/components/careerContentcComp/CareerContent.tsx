@@ -49,7 +49,13 @@ const Title = ({ children }: { children: React.ReactNode }) => (
 
 CareerContent.Title = Title;
 
-const CareerImg = ({ src, alt }: { src?: StaticImageData; alt: string }) => (
+const CareerImg = ({
+  src,
+  alt,
+}: {
+  src?: StaticImageData | string;
+  alt: string;
+}) => (
   <div className="w-full max-w-md mx-auto h-40 sm:h-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex items-center justify-center">
     <Image
       src={src || freelanceIcon}
