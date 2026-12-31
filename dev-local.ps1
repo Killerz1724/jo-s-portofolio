@@ -1,4 +1,5 @@
 param(
+  [switch]$Seed,
   [switch]$SkipSeed,
   [switch]$Stop,
   [string]$WslDistro,
@@ -139,6 +140,11 @@ function Assert-PortNotOccupiedByOtherProcess {
 
 Push-Location $PSScriptRoot
 try {
+  if ($Seed -and $SkipSeed) {
+    Write-Fail "Cannot pass both -Seed and -SkipSeed at the same time."
+    exit 1
+  }
+
   # Propagate chosen local port to docker compose (including inside WSL)
   $env:LOCAL_POSTGRES_PORT = "$DbPort"
   if ($env:WSLENV) {
@@ -261,7 +267,28 @@ try {
   }
   Write-Ok "PostgreSQL is healthy."
 
-  if (-not $SkipSeed) {
+  $shouldSeed = $false
+  if ($Seed) {
+    $shouldSeed = $true
+  } elseif ($SkipSeed) {
+    $shouldSeed = $false
+  } else {
+    Write-Step "Database schema & seed"
+    while ($true) {
+      $answer = (Read-Host "Run db:push and db:seed before starting dev server? [y/N]").Trim().ToLower()
+      if ($answer -in @("y", "yes")) {
+        $shouldSeed = $true
+        break
+      }
+      if ($answer -in @("", "n", "no")) {
+        $shouldSeed = $false
+        break
+      }
+      Write-Warn "Please enter 'y' to seed or 'n' (or press Enter) to skip."
+    }
+  }
+
+  if ($shouldSeed) {
     Write-Step "Pushing Drizzle schema to PostgreSQL"
     & npm run db:push
     if ($LASTEXITCODE -ne 0) {
@@ -277,7 +304,8 @@ try {
     }
     Write-Ok "Database schema and default data are ready."
   } else {
-    Write-Warn "Skipping db:push and db:seed (-SkipSeed)."
+    $skipNote = if ($SkipSeed) { " (-SkipSeed)" } else { "" }
+    Write-Warn "Skipping db:push and db:seed$skipNote."
   }
 
   # Warn if another process is already bound to port 3000 (may use stale .env / DB URL)
