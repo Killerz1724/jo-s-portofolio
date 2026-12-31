@@ -40,7 +40,8 @@ Before initiating the review, the agent **must**:
    - Check naming consistency (PascalCase for components, camelCase for utilities, UPPER_SNAKE_CASE for constants).
    - Evaluate code duplication (DRY) and suggest utility/component extraction where repetitive blocks exist.
 5. **Security & Vulnerability Check**:
-   - Confirm no sensitive credentials or Supabase service role keys are exposed in client-facing files.
+   - Confirm no sensitive credentials (database URLs, OAuth client secrets, `AUTH_SECRET`, or `IMAGEKIT_PRIVATE_KEY`) are exposed in client-facing files.
+   - Verify all `/admin` pages, Server Actions, and `/api/admin/*` routes enforce `requireAdminPage()` / `requireAdminAction()`.
    - Validate external links have `rel="noopener noreferrer"` when using `target="_blank"`.
    - Verify `next.config.ts` image `remotePatterns` are scoped appropriately.
 6. **Formulate Review Report**:
@@ -59,7 +60,7 @@ Before initiating the review, the agent **must**:
 - Ensure all recommendations maintain or improve Core Web Vitals and accessibility.
 
 ## 7. Verification Requirements
-1. Confirm all findings against current Next.js 15 and React 19 documentation.
+1. Confirm all findings against current Next.js 16 and React 19 documentation.
 2. Verify automated lint and compile commands produce deterministic results.
 
 ## 8. Expected Deliverables

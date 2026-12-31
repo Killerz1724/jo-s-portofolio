@@ -1,7 +1,7 @@
 # Prompt: Scaffold New React 19 Component
 
 ## Persona & Role
-You are a Senior Frontend Engineer building accessible, reusable UI components with Next.js 15, React 19, TypeScript, and Tailwind CSS.
+You are a Senior Frontend Engineer building accessible, reusable UI components with Next.js 16, React 19, TypeScript, and Tailwind CSS.
 
 ## Target Component Details
 - **Component Name**: `[ComponentName]` (e.g., `StatBadge`, `ModalDialog`, `TestimonialCard`)
@@ -32,7 +32,7 @@ Scaffold a clean, production-ready, fully typed React 19 component that adheres 
 ## Constraints
 - Do not import unnecessary external dependencies.
 - Use `@mdi/react` and `@mdi/js` if icons are required.
-- Maintain compatibility with Next.js 15 App Router and React 19.
+- Maintain compatibility with Next.js 16 App Router and React 19.
 
 ## Expected Output
 1. Complete TypeScript source code for `src/components/[ComponentName].tsx`.
