@@ -18,7 +18,7 @@ prompt-bank/
 ├── development/               # Feature engineering, component scaffolding, and integration prompts
 │   ├── new-component.md
 │   ├── add-project-entry.md
-│   └── supabase-integration.md
+│   └── cms-and-media-integration.md
 ├── review/                    # Quality audits, accessibility checks, and performance reviews
 │   ├── accessibility-audit.md
 │   ├── bundle-performance-audit.md
@@ -30,7 +30,7 @@ prompt-bank/
 
 ### Folder Responsibilities:
 - **`design/`**: Prompts focused on visual design, layout wireframing, color theory, typography, Tailwind CSS styling tokens, and micro-interactions.
-- **`development/`**: Prompts focused on implementing React 19 components, Next.js 15 App Router features, Supabase integrations, and TypeScript data modeling.
+- **`development/`**: Prompts focused on implementing React 19 components, Next.js 16 App Router features, PostgreSQL/Drizzle CMS & ImageKit integrations, and TypeScript data modeling.
 - **`review/`**: Prompts focused on quality assurance, code health, WCAG accessibility conformance, Core Web Vitals, and PR reviews.
 - **`templates/`**: Boilerplates and blueprints for authoring new prompts and converting mature prompts into Antigravity workflows.
 

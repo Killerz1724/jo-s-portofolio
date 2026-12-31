@@ -1,29 +1,56 @@
-version: "1.0"
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-jo-s-portofolio
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-tejofolio} -d $${POSTGRES_DB:-tejofolio}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # No public host port exposed: only accessible inside the Docker network
+    networks:
+      - jo-s-portofolio
+
+  frontend:
+    build: .
+    container_name: jo-s-portofolio
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-tejofolio}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-tejofolio}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - jo-s-portofolio
+
+  # Uncomment when running Nginx inside Docker Compose:
   # nginx:
-  #   image: nginx:latest
+  #   image: nginx:alpine
   #   container_name: nginx-jo-s-portofolio
+  #   restart: unless-stopped
   #   ports:
   #     - "80:80"
   #     - "443:443"
-  #   restart: always
   #   volumes:
-  #     - "./nginx/nginx.conf:/etc/nginx/nginx.conf"
+  #     - "./nginx/nginx.conf:/etc/nginx/nginx.conf:ro"
+  #     - "./nginx/.htpasswd:/etc/nginx/.htpasswd:ro"
   #   depends_on:
   #     - frontend
   #   networks:
   #     - jo-s-portofolio
-  frontend:
-    build: .
-    container_name: jo-s-portofolio
-    env_file:
-      - .env
-    ports:
-      - "3000:3000"
-    networks:
-      - jo-s-portofolio
-    environment:
-      - NODE_ENV=production
+
+volumes:
+  pgdata:
 
 networks:
   jo-s-portofolio:

@@ -32,13 +32,13 @@ description: "Code quality standards, TypeScript type safety, clean code princip
   - Always handle empty states, missing thumbnails, or broken links gracefully.
   - Provide fallback visuals when remote image URLs fail to resolve (e.g., placeholder icon or local asset fallback).
 - **External API & Network Resilience**:
-  - Wrap Supabase or external fetch operations in `try/catch` blocks.
+  - Wrap database queries, ImageKit uploads, OAuth calls, and external fetch operations in `try/catch` blocks.
   - Communicate errors to the user using accessible alerts or `react-toastify` notifications (`toast.error(...)`), while logging technical details for debugging.
 
 ## 4. Performance & Core Web Vitals
 - **Render Optimization**:
   - Avoid unnecessary re-renders in client components. Memoize expensive transformations using `useMemo` and callbacks using `useCallback` when passed to memoized children.
-  - Do not attach unthrottled/undebounced scroll or resize listeners directly in React components. (Use existing throttled solutions like `react-resize-detector`).
+  - Do not attach unthrottled/undebounced scroll or resize listeners directly in React components. (Prefer pure CSS responsive breakpoints or throttled/debounced handlers).
 - **Bundle Efficiency**:
   - Import only specific icon exports from `@mdi/js` (e.g., `import { mdiFile } from "@mdi/js"`). Never import wildcard `* as MDI from "@mdi/js"`.
   - Ensure dynamic imports (`next/dynamic`) are leveraged for heavy client-only interactive widgets that are below the fold.

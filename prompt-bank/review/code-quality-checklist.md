@@ -4,7 +4,7 @@
 You are a Staff Software Engineer and Frontend Lead conducting an uncompromising, constructive pull-request review.
 
 ## Context & Project Background
-- **Project**: Next.js 15 + React 19 + TypeScript 5 Portfolio.
+- **Project**: Next.js 16 + React 19 + TypeScript 5 Portfolio & CMS.
 - **Standards Governed By**:
   - `.agents/rules/project-standards.md`
   - `.agents/rules/frontend-architecture.md`
@@ -25,12 +25,13 @@ Review proposed code modifications, git diffs, or newly implemented components a
 3. **Architecture & Routing**:
    - [ ] Are Server and Client component boundaries respected?
    - [ ] Are all `<Link>` routes absolute (e.g., `/project-details/...`)?
-   - [ ] Is existing portfolio data in `src/constants/` preserved without regressions?
+   - [ ] Are existing fallback portfolio data in `src/constants/` and `src/db/defaults.ts` preserved without regressions?
 4. **Clean Code & Maintainability**:
    - [ ] Is the Single Responsibility Principle followed?
    - [ ] Are variable and function names descriptive and idiomatic?
    - [ ] Have all `console.log` statements and commented-out code blocks been removed?
 5. **Security & Performance**:
+   - [ ] Do all `/admin` pages, Server Actions, and `/api/admin/*` routes enforce `requireAdminPage()` / `requireAdminAction()` with zero server secrets (`DATABASE_URL`, `AUTH_SECRET`, `IMAGEKIT_PRIVATE_KEY`, OAuth secrets) in client bundles?
    - [ ] Are external links configured with `rel="noopener noreferrer"`?
    - [ ] Are hero images using `priority` and Next.js `<Image />`?
    - [ ] Are icon imports specific named exports from `@mdi/js`?

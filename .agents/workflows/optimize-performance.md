@@ -22,7 +22,7 @@ Before implementing optimizations, the agent **must** inspect:
    - `src/components/VideoComponent.tsx` (Video preload and player configuration)
 3. **Client-Side Runtime Overhead**:
    - `src/lib/AnimateOnScroll.tsx` (Framer Motion scroll listener efficiency)
-   - `src/components/Header.tsx` (Resize listener throttling in `react-resize-detector`)
+   - `src/components/Header.tsx` and `src/components/SideBar.tsx` (Responsive navigation and Framer Motion drawer overhead)
 4. **Governing Rules**:
    - `.agents/rules/frontend-architecture.md` (Asset & Media Handling)
    - `.agents/rules/code-quality.md` (Performance & Core Web Vitals)
@@ -31,7 +31,7 @@ Before implementing optimizations, the agent **must** inspect:
 1. **Largest Contentful Paint (LCP) Optimization**:
    - Inspect the primary hero image in `src/app/dashboard/Headline.tsx`.
    - Add `priority={true}` to the hero image to ensure immediate preloading by the browser.
-   - Ensure the image serves modern formats (WebP/AVIF) from Supabase or the Next.js image optimization API.
+   - Ensure the image serves modern formats (WebP/AVIF) from ImageKit, legacy Supabase Storage, or the Next.js image optimization API.
 2. **Cumulative Layout Shift (CLS) Prevention**:
    - Verify every `<Image />` element has explicit `width` and `height` properties or a wrapper with a fixed aspect ratio (`aspect-video`, `aspect-square`).
    - Audit fonts in `src/app/layout.tsx`: verify `display: 'swap'` and proper font preloading via `next/font/google` to eliminate Flash of Unstyled Text (FOUT) shifts.

@@ -8,7 +8,7 @@ import Icon from "@mdi/react";
 import { mdiArrowRight, mdiCalendarRange } from "@mdi/js";
 
 export interface CareerCardProps {
-  src?: StaticImageData;
+  src?: StaticImageData | string;
   alt: string;
   title: string;
   position: string;

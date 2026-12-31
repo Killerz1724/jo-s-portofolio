@@ -1,24 +1,33 @@
 import ProjectContent from "@/components/projectContentComp/ProjectContent";
-import { Projects } from "@/constants/projectconstant";
-import { mdiGithub, mdiOpenInNew } from "@mdi/js";
+import { getPublishedProjects } from "@/lib/portfolio-data";
+import { mdiAlertCircleOutline, mdiGithub, mdiOpenInNew } from "@mdi/js";
 import Icon from "@mdi/react";
 import { notFound } from "next/navigation";
-import { use } from "react";
 
-export default function ProjectDetailsPage({
+export const revalidate = 60;
+export const dynamicParams = true;
+
+export default async function ProjectDetailsPage({
   params,
 }: {
   params: Promise<{ pathname: string }>;
 }) {
-  const { pathname } = use(params);
-
-  const projectIndex = Projects.findIndex((val) => val.pathName === pathname);
+  const { pathname } = await params;
+  const projects = await getPublishedProjects();
+  const projectIndex = projects.findIndex((val) => val.slug === pathname);
 
   if (projectIndex === -1) {
     notFound();
   }
 
-  const project = Projects[projectIndex];
+  const project = projects[projectIndex];
+  const normalizedLiveLink = project.liveLink?.trim() || null;
+  const isLiveActive =
+    Boolean(normalizedLiveLink) && (project.isLiveAvailable ?? true);
+  const isLiveOutOfService =
+    Boolean(normalizedLiveLink) && project.isLiveAvailable === false;
+  const hasLinksSection =
+    Boolean(normalizedLiveLink) || project.relatedLinks.length > 0;
 
   return (
     <ProjectContent>
@@ -26,7 +35,7 @@ export default function ProjectDetailsPage({
       <ProjectContent.Title>{project.title}</ProjectContent.Title>
       <ProjectContent.ProjectImg
         alt={`${project.title} thumbnail`}
-        src={project.thumbnail}
+        src={project.thumbnailUrl}
       />
       <ProjectContent.TechStack tags={project.techStack} />
       <ProjectContent.Description>
@@ -38,13 +47,33 @@ export default function ProjectDetailsPage({
         ))}
       </ProjectContent.Features>
       <ProjectContent.Achieve>
-        {project.achieve.map((val, i) => (
+        {project.highlights.map((val, i) => (
           <li key={i}>{val}</li>
         ))}
       </ProjectContent.Achieve>
       <ProjectContent.Documentation docs={project.documentation} />
-      {project.relatedLinks && project.relatedLinks.length > 0 && (
+      {hasLinksSection && (
         <ProjectContent.RelatedLinks>
+          {isLiveActive && normalizedLiveLink && (
+            <a
+              target="_blank"
+              rel="noopener noreferrer"
+              href={normalizedLiveLink}
+              className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow hover:-translate-y-0.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+            >
+              <Icon path={mdiOpenInNew} size={0.85} />
+              <span>Live Demo</span>
+            </a>
+          )}
+          {isLiveOutOfService && (
+            <span
+              aria-disabled="true"
+              className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-xl text-sm font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 cursor-not-allowed"
+            >
+              <Icon path={mdiAlertCircleOutline} size={0.85} />
+              <span>Live Demo &mdash; Out of Service</span>
+            </span>
+          )}
           {project.relatedLinks.map((val, i) => {
             const isGithub = val.link.includes("github.com");
             return (
@@ -70,16 +99,16 @@ export default function ProjectDetailsPage({
         prev={
           projectIndex > 0
             ? {
-                name: Projects[projectIndex - 1].title,
-                pathName: Projects[projectIndex - 1].pathName,
+                name: projects[projectIndex - 1].title,
+                pathName: projects[projectIndex - 1].slug,
               }
             : undefined
         }
         nextPath={
-          projectIndex < Projects.length - 1
+          projectIndex < projects.length - 1
             ? {
-                name: Projects[projectIndex + 1].title,
-                pathName: Projects[projectIndex + 1].pathName,
+                name: projects[projectIndex + 1].title,
+                pathName: projects[projectIndex + 1].slug,
               }
             : undefined
         }
@@ -89,5 +118,6 @@ export default function ProjectDetailsPage({
 }
 
 export async function generateStaticParams() {
-  return Projects.map((val) => ({ pathname: val.pathName }));
+  const projects = await getPublishedProjects();
+  return projects.map((val) => ({ pathname: val.slug }));
 }

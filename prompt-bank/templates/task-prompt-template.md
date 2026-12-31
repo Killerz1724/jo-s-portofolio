@@ -1,7 +1,7 @@
 # Prompt: [Descriptive Task Title in Title Case]
 
 ## Persona & Role
-You are a [Senior Software Engineer / UI/UX Designer / Performance Specialist] specializing in [Key Domain, e.g., Next.js 15, Tailwind CSS, TypeScript].
+You are a [Senior Software Engineer / UI/UX Designer / Performance Specialist] specializing in [Key Domain, e.g., Next.js 16, Tailwind CSS, TypeScript].
 
 ## Context & Prerequisites
 - **Target Files**: `[List relevant files, e.g., src/components/MyComponent.tsx]`

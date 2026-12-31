@@ -1,7 +1,13 @@
 import freelanceIcon from "@/assets/freelance-icon.png";
 import { AddtionalSection } from "@/constants/careerdetailsconst";
 import { convertMonthDuration } from "@/utils/convertMonthsDuration";
-import { mdiArrowLeft, mdiArrowRight, mdiCalendarRange } from "@mdi/js";
+import {
+  mdiArrowLeft,
+  mdiArrowRight,
+  mdiCalendarRange,
+  mdiFilePdfBox,
+  mdiOpenInNew,
+} from "@mdi/js";
 import Icon from "@mdi/react";
 import clsxm from "@riverfl0w/clsxm";
 import Image, { StaticImageData } from "next/image";
@@ -49,7 +55,13 @@ const Title = ({ children }: { children: React.ReactNode }) => (
 
 CareerContent.Title = Title;
 
-const CareerImg = ({ src, alt }: { src?: StaticImageData; alt: string }) => (
+const CareerImg = ({
+  src,
+  alt,
+}: {
+  src?: StaticImageData | string;
+  alt: string;
+}) => (
   <div className="w-full max-w-md mx-auto h-40 sm:h-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex items-center justify-center">
     <Image
       src={src || freelanceIcon}
@@ -161,34 +173,103 @@ const Achieve = ({ children }: { children: React.ReactNode }) => (
 
 CareerContent.Achieve = Achieve;
 
+function resolveCareerDocType(doc: {
+  link: string;
+  type?: "image" | "pdf";
+}): "image" | "pdf" {
+  if (doc.type === "pdf" || doc.type === "image") {
+    return doc.type;
+  }
+  return /\.pdf(\?.*|#.*)?$/i.test(doc.link) ? "pdf" : "image";
+}
+
 const Documentation = ({
   docs,
 }: {
-  docs: { caption: string; link: string }[];
-}) => (
-  <section className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
-    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-      Documentation
-    </h2>
-    <div
-      className={
-        docs.length === 1
-          ? "grid grid-cols-1 max-w-xl mx-auto gap-4"
-          : "grid grid-cols-1 sm:grid-cols-2 gap-5"
-      }
-    >
-      {docs.map((val, i) => (
-        <ImageLightbox
-          key={i}
-          src={val.link}
-          alt={val.caption}
-          caption={val.caption}
-          aspectClassName="aspect-[16/10]"
-        />
-      ))}
-    </div>
-  </section>
-);
+  docs: { caption: string; link: string; type?: "image" | "pdf" }[];
+}) => {
+  const isSinglePdf =
+    docs.length === 1 && resolveCareerDocType(docs[0]) === "pdf";
+
+  return (
+    <section className="w-full rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4">
+      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+        Documentation
+      </h2>
+      <div
+        className={
+          isSinglePdf
+            ? "grid grid-cols-1 max-w-2xl mx-auto gap-4"
+            : docs.length === 1
+              ? "grid grid-cols-1 max-w-xl mx-auto gap-4"
+              : "grid grid-cols-1 sm:grid-cols-2 gap-5"
+        }
+      >
+        {docs.map((val, i) => {
+          const docType = resolveCareerDocType(val);
+          if (docType === "pdf") {
+            return (
+              <div
+                key={i}
+                className="flex flex-col rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/80 shadow-sm"
+              >
+                <div
+                  className={
+                    isSinglePdf
+                      ? "relative w-full aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-slate-800/80"
+                      : "relative w-full aspect-[16/10] overflow-hidden bg-slate-100 dark:bg-slate-800/80"
+                  }
+                >
+                  <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-600/90 text-white shadow-sm backdrop-blur-sm">
+                    <Icon path={mdiFilePdfBox} size={0.55} />
+                    <span>PDF</span>
+                  </span>
+                  <iframe
+                    src={`${val.link}#toolbar=0&navpanes=0&view=FitH`}
+                    title={val.caption}
+                    loading="lazy"
+                    className="w-full h-full border-0 bg-white dark:bg-slate-900"
+                  />
+                </div>
+                <div className="bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Icon
+                      path={mdiFilePdfBox}
+                      size={0.85}
+                      className="text-rose-600 dark:text-rose-400 flex-shrink-0"
+                    />
+                    <span className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 truncate">
+                      {val.caption}
+                    </span>
+                  </div>
+                  <a
+                    href={val.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-950 border border-blue-200 dark:border-blue-900/60 whitespace-nowrap flex-shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  >
+                    <span>Open PDF</span>
+                    <Icon path={mdiOpenInNew} size={0.6} />
+                  </a>
+                </div>
+              </div>
+            );
+          }
+
+          return (
+            <ImageLightbox
+              key={i}
+              src={val.link}
+              alt={val.caption}
+              caption={val.caption}
+              aspectClassName="aspect-[16/10]"
+            />
+          );
+        })}
+      </div>
+    </section>
+  );
+};
 
 CareerContent.Documentation = Documentation;
 

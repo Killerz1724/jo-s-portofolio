@@ -1,18 +1,41 @@
-import SkillTag from "@/components/SkillTag";
-import { ProjectType } from "@/constants/projectconstant";
-import { mdiArrowRight, mdiGithub, mdiOpenInNew } from "@mdi/js";
+import SkillTag, { coloursTagSelection } from "@/components/SkillTag";
+import {
+  mdiAlertCircleOutline,
+  mdiArrowRight,
+  mdiGithub,
+  mdiOpenInNew,
+} from "@mdi/js";
 import Icon from "@mdi/react";
 import Image from "next/image";
 import Link from "next/link";
 
+export interface ProjectCardItem {
+  title: string;
+  thumbnail: string;
+  description: string;
+  techStack: {
+    text: string;
+    color: (typeof coloursTagSelection)[number];
+  }[];
+  relatedLinks?: {
+    caption?: string;
+    link: string;
+  }[];
+  liveLink?: string | null;
+  isLiveAvailable?: boolean;
+  pathName: string;
+}
+
 interface ProjectCardProps {
-  project: ProjectType[number];
+  project: ProjectCardItem;
 }
 
 export default function ProjectCard({ project }: ProjectCardProps) {
-  const liveLink = project.relatedLinks?.find(
-    (item) => !item.link.includes("github.com")
-  );
+  const normalizedLiveLink = project.liveLink?.trim() || null;
+  const isLiveActive =
+    Boolean(normalizedLiveLink) && (project.isLiveAvailable ?? true);
+  const isLiveOutOfService =
+    Boolean(normalizedLiveLink) && project.isLiveAvailable === false;
   const githubLink = project.relatedLinks?.find((item) =>
     item.link.includes("github.com")
   );
@@ -26,10 +49,16 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         className="flex flex-col flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
       >
         <div className="relative aspect-[16/10] w-full bg-slate-100 dark:bg-slate-800/60 overflow-hidden flex items-center justify-center border-b border-slate-100 dark:border-slate-800">
-          {liveLink && (
+          {isLiveActive && (
             <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/90 text-white shadow-sm backdrop-blur-sm">
               <Icon path={mdiOpenInNew} size={0.55} />
               <span>Live Demo</span>
+            </span>
+          )}
+          {isLiveOutOfService && (
+            <span className="absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/90 text-white shadow-sm backdrop-blur-sm">
+              <Icon path={mdiAlertCircleOutline} size={0.55} />
+              <span>Out of Service</span>
             </span>
           )}
           <Image
@@ -64,9 +93,9 @@ export default function ProjectCard({ project }: ProjectCardProps) {
 
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            {liveLink && (
+            {isLiveActive && normalizedLiveLink && (
               <a
-                href={liveLink.link}
+                href={normalizedLiveLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
@@ -74,6 +103,15 @@ export default function ProjectCard({ project }: ProjectCardProps) {
                 <Icon path={mdiOpenInNew} size={0.6} />
                 <span>Live</span>
               </a>
+            )}
+            {isLiveOutOfService && (
+              <span
+                aria-disabled="true"
+                className="inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60 cursor-not-allowed"
+              >
+                <Icon path={mdiAlertCircleOutline} size={0.6} />
+                <span>Out of Service</span>
+              </span>
             )}
             {githubLink && (
               <a

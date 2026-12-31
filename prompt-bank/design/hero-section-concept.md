@@ -6,8 +6,8 @@ You are a Principal UI/UX Designer and Frontend Specialist experienced in crafti
 ## Context & Project Background
 - **Project**: Tejo Rifqi Hananto's portfolio ("Tejofolio").
 - **Current Hero Component**: `src/app/dashboard/Headline.tsx`.
-- **Current Assets**: Profile portrait from Supabase Storage (`https://evqrdlwphgtlcoafoaas.supabase.co/storage/v1/object/public/careers//Tejo_fig.png`) and CV PDF link.
-- **Tech Stack**: Next.js 15, React 19, Tailwind CSS 3.4, Framer Motion (`AnimateOnScroll`).
+- **Current Assets**: Profile portrait (`photoUrl`) and CV PDF link (`cvUrl`) loaded via `getProfile()` from PostgreSQL / static defaults (hosted on ImageKit or legacy Supabase Storage during migration).
+- **Tech Stack**: Next.js 16, React 19, Tailwind CSS 3.4, Framer Motion (`AnimateOnScroll`).
 
 ## Objective
 Design and implement a modernized, visually compelling Hero Section that highlights Tejo's interdisciplinary background in Biomedical Engineering, Machine Learning, and Software Engineering, featuring refined typography, a professional call-to-action cluster, and an elegant responsive layout.
