@@ -112,6 +112,7 @@ export const careerAdditionalSectionSchema = z.object({
 export const careerDocumentationSchema = z.object({
   caption: z.string().trim().min(1, "Caption is required.").max(120),
   link: safeUrlOrPathSchema,
+  type: z.enum(["image", "pdf"]).optional(),
 });
 
 export const careerRelatedLinkSchema = z.object({

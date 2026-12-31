@@ -39,9 +39,12 @@ export type CareerAdditionalSection = {
   content: string[];
 };
 
+export type CareerDocumentationType = "image" | "pdf";
+
 export type CareerDocumentation = {
   caption: string;
   link: string;
+  type?: CareerDocumentationType;
 };
 
 export type CareerRelatedLink = {

@@ -42,6 +42,52 @@ const inputClass =
 const labelClass =
   "block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5";
 
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+] as const;
+
+function toDateInputValue(stored: string): string {
+  const trimmed = stored.trim();
+  if (!trimmed || trimmed.toLowerCase() === "present") return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+
+  const parts = trimmed.split(/\s+/);
+  if (parts.length < 2) return "";
+
+  const monthIndex = MONTH_NAMES.findIndex(
+    (name) => name.toLowerCase() === parts[0].toLowerCase()
+  );
+  const year = parts[1];
+  if (monthIndex === -1 || !/^\d{4}$/.test(year)) return "";
+
+  const month = String(monthIndex + 1).padStart(2, "0");
+  return `${year}-${month}-01`;
+}
+
+function fromDateInputValue(isoDate: string): string {
+  const trimmed = isoDate.trim();
+  const match = /^(\d{4})-(\d{2})-\d{2}$/.exec(trimmed);
+  if (!match) return trimmed;
+
+  const year = match[1];
+  const monthIndex = Number(match[2]) - 1;
+  const monthName = MONTH_NAMES[monthIndex];
+  if (!monthName) return trimmed;
+
+  return `${monthName} ${year}`;
+}
+
 interface DraftCareer {
   id?: number;
   title: string;
@@ -49,8 +95,9 @@ interface DraftCareer {
   position: string;
   logoUrl: string;
   logoAlt: string;
-  startDate: string;
-  endDate: string;
+  startDateInput: string;
+  endDateInput: string;
+  isCurrentRole: boolean;
   description: string;
   achievements: string[];
   additionalSections: CareerAdditionalSection[];
@@ -68,8 +115,9 @@ function emptyDraft(sortOrder: number): DraftCareer {
     position: "",
     logoUrl: "",
     logoAlt: "company logo",
-    startDate: "",
-    endDate: "Present",
+    startDateInput: "",
+    endDateInput: "",
+    isCurrentRole: true,
     description: "",
     achievements: [""],
     additionalSections: [],
@@ -110,8 +158,9 @@ export default function CareersManager({
       position: career.position,
       logoUrl: career.logoUrl ?? "",
       logoAlt: career.logoAlt,
-      startDate: career.startDate,
-      endDate: career.endDate,
+      startDateInput: toDateInputValue(career.startDate),
+      endDateInput: toDateInputValue(career.endDate),
+      isCurrentRole: career.endDate.trim().toLowerCase() === "present",
       description: career.description,
       achievements: [...career.achievements],
       additionalSections: career.additionalSections.map((s) => ({
@@ -119,7 +168,10 @@ export default function CareersManager({
         content: [...s.content],
       })),
       tags: career.tags.map((t) => ({ ...t })),
-      documentations: career.documentations.map((d) => ({ ...d })),
+      documentations: career.documentations.map((d) => ({
+        ...d,
+        type: d.type ?? (/\.pdf(\?.*|#.*)?$/i.test(d.link) ? "pdf" : "image"),
+      })),
       relatedLinks: career.relatedLinks.map((l) => ({ ...l })),
       sortOrder: career.sortOrder,
       isPublished: career.isPublished,
@@ -150,8 +202,10 @@ export default function CareersManager({
         position: draft.position,
         logoUrl: draft.logoUrl.trim() || null,
         logoAlt: draft.logoAlt,
-        startDate: draft.startDate,
-        endDate: draft.endDate,
+        startDate: fromDateInputValue(draft.startDateInput),
+        endDate: draft.isCurrentRole
+          ? "Present"
+          : fromDateInputValue(draft.endDateInput),
         description: draft.description,
         achievements: draft.achievements.filter((a) => a.trim().length > 0),
         additionalSections: draft.additionalSections,
@@ -310,22 +364,26 @@ export default function CareersManager({
                 className={inputClass}
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="career-start" className={labelClass}>
                   Start Date
                 </label>
                 <input
                   id="career-start"
-                  type="text"
+                  type="date"
                   required
-                  placeholder="February 2025"
-                  value={draft.startDate}
+                  value={draft.startDateInput}
                   onChange={(e) =>
-                    setDraft({ ...draft, startDate: e.target.value })
+                    setDraft({ ...draft, startDateInput: e.target.value })
                   }
-                  className={inputClass}
+                  className={`${inputClass} [color-scheme:light] dark:[color-scheme:dark]`}
                 />
+                {draft.startDateInput && (
+                  <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                    Display: {fromDateInputValue(draft.startDateInput)}
+                  </p>
+                )}
               </div>
               <div>
                 <label htmlFor="career-end" className={labelClass}>
@@ -333,15 +391,43 @@ export default function CareersManager({
                 </label>
                 <input
                   id="career-end"
-                  type="text"
-                  required
-                  placeholder="July 2025"
-                  value={draft.endDate}
+                  type="date"
+                  required={!draft.isCurrentRole}
+                  disabled={draft.isCurrentRole}
+                  min={draft.startDateInput || undefined}
+                  value={draft.isCurrentRole ? "" : draft.endDateInput}
                   onChange={(e) =>
-                    setDraft({ ...draft, endDate: e.target.value })
+                    setDraft({ ...draft, endDateInput: e.target.value })
                   }
-                  className={inputClass}
+                  className={`${inputClass} [color-scheme:light] dark:[color-scheme:dark] disabled:opacity-50 disabled:cursor-not-allowed`}
                 />
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                  <label className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <input
+                      type="checkbox"
+                      checked={draft.isCurrentRole}
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          isCurrentRole: e.target.checked,
+                          endDateInput: e.target.checked
+                            ? ""
+                            : draft.endDateInput,
+                        })
+                      }
+                      className="rounded border-slate-300"
+                    />
+                    Currently working here (Present)
+                  </label>
+                  {(draft.isCurrentRole || draft.endDateInput) && (
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Display:{" "}
+                      {draft.isCurrentRole
+                        ? "Present"
+                        : fromDateInputValue(draft.endDateInput)}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -546,7 +632,7 @@ export default function CareersManager({
           <div className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Documentation Screenshots
+                Documentation (Images &amp; PDFs)
               </span>
               <button
                 type="button"
@@ -555,14 +641,14 @@ export default function CareersManager({
                     ...draft,
                     documentations: [
                       ...draft.documentations,
-                      { caption: "", link: "" },
+                      { caption: "", link: "", type: "image" },
                     ],
                   })
                 }
                 className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900/60"
               >
                 <Icon path={mdiPlus} size={0.65} />
-                <span>Add Screenshot</span>
+                <span>Add Document</span>
               </button>
             </div>
 
@@ -583,7 +669,7 @@ export default function CareersManager({
                       ),
                     })
                   }
-                  className={`${inputClass} sm:col-span-4`}
+                  className={`${inputClass} sm:col-span-3`}
                 />
                 <input
                   type="text"
@@ -597,8 +683,29 @@ export default function CareersManager({
                       ),
                     })
                   }
-                  className={`${inputClass} sm:col-span-7`}
+                  className={`${inputClass} sm:col-span-6`}
                 />
+                <select
+                  value={
+                    doc.type ??
+                    (/\.pdf(\?.*|#.*)?$/i.test(doc.link) ? "pdf" : "image")
+                  }
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      documentations: draft.documentations.map((d, i) =>
+                        i === idx
+                          ? { ...d, type: e.target.value as "image" | "pdf" }
+                          : d
+                      ),
+                    })
+                  }
+                  aria-label={`Document type for item ${idx + 1}`}
+                  className={`${inputClass} sm:col-span-2`}
+                >
+                  <option value="image">image</option>
+                  <option value="pdf">pdf</option>
+                </select>
                 <button
                   type="button"
                   onClick={() =>
@@ -609,7 +716,7 @@ export default function CareersManager({
                       ),
                     })
                   }
-                  aria-label={`Remove screenshot ${idx + 1}`}
+                  aria-label={`Remove document ${idx + 1}`}
                   className="sm:col-span-1 size-10 flex items-center justify-center rounded-xl text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60"
                 >
                   <Icon path={mdiTrashCanOutline} size={0.75} />
@@ -619,21 +726,27 @@ export default function CareersManager({
 
             <MediaUploader
               folder="careers"
-              accept="image/jpeg,image/png,image/webp,image/avif"
-              label="Upload & Append Screenshot"
-              onUploaded={(info) =>
+              accept="image/jpeg,image/png,image/webp,image/avif,application/pdf"
+              label="Upload & Append Image or PDF"
+              onUploaded={(info) => {
+                const isPdf =
+                  info.fileType !== "image" || /\.pdf(\?.*)?$/i.test(info.url);
                 setDraft((prev) =>
                   prev
                     ? {
                         ...prev,
                         documentations: [
                           ...prev.documentations,
-                          { caption: info.name, link: info.url },
+                          {
+                            caption: info.name,
+                            link: info.url,
+                            type: isPdf ? "pdf" : "image",
+                          },
                         ],
                       }
                     : prev
-                )
-              }
+                );
+              }}
             />
           </div>
 
