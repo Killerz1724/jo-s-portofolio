@@ -30,6 +30,15 @@
 - Added `live_link` (nullable text) and `is_live_available` (boolean, default `true`) columns to `projects`.
 - Allows toggling a demo to **"Out of Service"** in `/admin/projects` without deleting the historical URL.
 
+### 7. ATS PDF CV Builder (`pdf-lib` + `cv_documents`)
+- Chose `pdf-lib` for lightweight, pure TypeScript vector PDF export matching the exact scanned A4 format (`CV_Tejo Rifqi Hananto.pdf`) with selectable ATS text and clickable URI links, avoiding React 19 / Next.js 16 Turbopack reconciler issues.
+- Stores multiple renameable CV versions (`cv_documents.name`, `cv_documents.slug`, `cv_documents.file_name`, `cv_documents.data` JSONB) with portfolio-linked picks (Careers, Projects as `Hidden`/`Featured`/`Compact`, Skills, Profile sync) and non-destructive per-CV overrides so tailoring a CV never alters live portfolio records.
+- Includes 1-click **Publish to Portfolio** reusing `POST /api/admin/upload` (`folder="cv"`) → `profile.cvUrl`.
+
+### 8. Dual Deployment Compatibility (VPS Docker + Vercel/Neon Serverless)
+- `src/db/client.ts` supports `DATABASE_URL` → `POSTGRES_URL` → `POSTGRES_PRISMA_URL`, trims whitespace and strips accidental wrapping quotes, and adapts `pg.Pool` (`max: process.env.VERCEL ? 5 : 10`, `connectionTimeoutMillis: 10_000`) to survive Neon free-tier cold wake-ups while keeping Docker/VPS behavior intact.
+- `formatSafeDbError()` scrubs `postgresql://...` credentials before logging to server logs and rendering diagnostic reasons inside `<DbOfflineBanner />` / `/admin`.
+
 ---
 
 ## Resolved Environment & Code Pitfalls
@@ -46,3 +55,9 @@
 | PowerShell 5.1 command chaining errors | Windows PowerShell 5.1 does not support bash `&&` or `||`. | Always use `;` and check `$LASTEXITCODE` / `$?`. |
 | Accidental secret commits | Local `.env` and `nginx/.htpasswd` hold credentials. | Both `.env*` and `nginx/.htpasswd` are gitignored; always inspect staged filenames with `git diff --cached --name-only` before committing. |
 | Harmless `gh` push warning | Git credential helper warning on Git < 2.46 (`cannot mark the expiring token as non-cacheable`). | Non-blocking; pushes complete normally. |
+| Vercel `ERR_PNPM_OUTDATED_LOCKFILE` after `npm install` | Repo contains both `package-lock.json` (Docker) and `pnpm-lock.yaml` (Vercel preferred); installing with `npm` left `pnpm-lock.yaml` stale. | Always run `pnpm install --lockfile-only` and commit `pnpm-lock.yaml` alongside `package.json`/`package-lock.json` when dependencies change. |
+| Vercel `/admin` offline despite Neon connected (`JO_STORAGE_*` prefix) | Custom Vercel Storage prefix created `JO_STORAGE_DATABASE_URL` instead of `DATABASE_URL`. | Set standard `DATABASE_URL` (or `POSTGRES_URL` fallback) scoped to both **Production** and **Preview**, redeploy, and surface sanitized `dbError` in `<DbOfflineBanner />`. |
+| Vercel Preview `42P01: relation "profile" does not exist` after restoring `main` | Vercel + Neon integration auto-created an empty `preview/<branch>` database branch before `backup.sql` was restored into Neon `main`. | In Neon Console → **Branches** → select `preview/<branch>` → **Reset from parent** so it clones tables and data from `main`. |
+| Stale ISR `/dashboard` showing defaults after DB recovery | `src/app/dashboard/page.tsx` caches static fallback output for `revalidate = 60` while the DB branch was empty. | Click **Save Profile** once in `/admin/profile` (triggers `revalidateTag("portfolio", { expire: 0 })` + `revalidatePath("/dashboard")`) and hard-refresh. |
+| PowerShell `Out-File -Encoding utf8` BOM & `wsl docker` `&` URL splitting | PowerShell 5.1 `Out-File` writes a UTF-8 BOM that breaks `psql`; `wsl docker ...` passes `&` in Neon URLs through `/bin/bash`. | Dump inside the container + `docker cp` out for clean UTF-8, and use `wsl --exec` + `wslpath -a` for `psql` restore. |
+| Vercel 4.5 MB Serverless body limit on `/api/admin/upload` | Vercel Serverless Functions cap request payloads at 4.5 MB (vs 25 MB on VPS Nginx). | Generated CV PDFs (~10–30 KB) work directly on Vercel; large videos/PDFs (>4.5 MB) require either VPS hosting or refactoring uploads to direct signed client-to-ImageKit uploads. |

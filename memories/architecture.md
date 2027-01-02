@@ -56,7 +56,7 @@ Next.js 16 replaces `src/middleware.ts` with `src/proxy.ts` (`export const middl
 | `cv_documents` | `id` (serial), `name`, `slug` (unique), `file_name`, `published_url`, `published_at`, `created_at`, `updated_at` | `data` (`CvDocumentData` — header, visibility, education, work, featured/compact projects, organisations, skills, certifications, custom rows) |
 
 ### Supporting DB Files
-- `src/db/client.ts`: `pg.Pool` singleton with `pool.on("error", ...)` listener so transient WSL/DB disconnects do not crash the Node process.
+- `src/db/client.ts`: `pg.Pool` singleton with `pool.on("error", ...)` listener so transient WSL/DB disconnects do not crash the Node process. Exports `getDatabaseUrl()` (`DATABASE_URL` → `POSTGRES_URL` → `POSTGRES_PRISMA_URL` fallback + quote/whitespace trimming), `hasDatabaseUrl()`, and `formatSafeDbError()` (scrubs `postgresql://...` credentials for logs and `<DbOfflineBanner />`). Uses `max: process.env.VERCEL ? 5 : 10` and `connectionTimeoutMillis: 10_000` for serverless cold starts.
 - `src/db/defaults.ts`: Static fallback records built from `src/constants/` (`projectconstant.tsx`, `careerdetailsconst.tsx`, `variable.ts`).
 - `src/db/seed.ts`: Idempotent seeding script invoked via `npm run db:seed` or `SeedDefaultsButton`.
 - `src/db/load-env.ts`: Env loader for CLI scripts (`drizzle-kit` / `tsx`).
@@ -116,6 +116,7 @@ Next.js 16 replaces `src/middleware.ts` with `src/proxy.ts` (`export const middl
 - **`src/components/careerContentcComp/CareerContent.tsx`**: `resolveCareerDocType(doc)` inspects explicit `type` and falls back to `/\.pdf(\?.*|#.*)?$/i`. PDFs render a preview card (`PDF` badge, inline `<iframe>` with `#toolbar=0&navpanes=0&view=FitH`, caption, and `Open PDF` link); images render inside `<ImageLightbox />`.
 - **`src/components/ProjectCard.tsx` & `src/components/projectContentComp/ProjectContent.tsx`**: Separate `liveLink` + `isLiveAvailable` fields render active Live Demo links, hide when empty, or show a disabled `"Out of Service"` state when unavailable.
 - **`src/components/admin/CareersManager.tsx`**: Uses `<input type="date">` pickers with `toDateInputValue` / `fromDateInputValue`, `"Currently working here (Present)"` checkbox, live `Display:` preview, and PDF-aware `MediaUploader`.
+- **`src/components/admin/cv/*`, `src/lib/cv-helpers.ts`, `src/lib/cv-pdf-generator.ts`**: ATS A4 CV Builder workspace with multiple renameable versions, custom `.pdf` filenames, portfolio pickers (`Careers`, `Projects` as `Hidden`/`Featured`/`Compact`, `Skills`, `Profile` sync), live scaled A4 HTML preview (`CvPreviewSheet`), compiled `pdf-lib` vector PDF preview (with WinAnsi sanitization & clickable URI annotations), fullscreen modal, and 1-click Publish to Portfolio.
 - **`src/components/Header.tsx` & `src/components/SideBar.tsx`**: Mobile drawer backdrop and `<SideBar />` are rendered **outside** `<header>` so `backdrop-blur-md` cannot clip `position: fixed` elements; animated with Framer Motion `AnimatePresence` + swipe-left-to-close.
 - **`src/components/ThemeToggle.tsx` & `src/components/ThemedToastContainer.tsx`**: Dark/light theme support synced with toast notifications.
 
@@ -131,6 +132,12 @@ Next.js 16 replaces `src/middleware.ts` with `src/proxy.ts` (`export const middl
 - **`docker-compose.local.yaml`** (Local override):
   - Maps Postgres to `127.0.0.1:${LOCAL_POSTGRES_PORT:-55432}:5432` to avoid native Windows Postgres port collisions.
 
+### Vercel + Neon Serverless (Verified on `my-pdf` Preview)
+- **Lockfiles**: Repo ships both `package-lock.json` (used by Docker `npm ci`) and `pnpm-lock.yaml` (preferred by Vercel); keep both synced via `pnpm install --lockfile-only`.
+- **Database**: Connects to Neon Serverless Postgres (`ap-southeast-1`) using `DATABASE_URL` (pooled URL for Vercel runtime; unpooled/direct URL for CLI `psql` / `db:push`). Avoid custom prefixes like `JO_STORAGE_*` or mirror the pooled URL into `DATABASE_URL` for both Production and Preview.
+- **Neon Preview Branching**: Reset `preview/<branch>` from `main` in Neon Console after restoring data into `main` so Preview deployments see all tables and rows.
+- **Serverless Body Limit**: Vercel Functions cap `POST /api/admin/upload` payloads at `4.5 MB` (generated CV PDFs work fine; >`4.5 MB` media requires VPS or direct signed ImageKit uploads).
+
 ### Local Launcher (`dev-local.ps1`)
 - Parameters: `-Seed`, `-SkipSeed`, `-Stop`, `-WslDistro`, `-DbPort` (default `55432`).
 - Guards against passing both `-Seed` and `-SkipSeed`.
@@ -138,7 +145,7 @@ Next.js 16 replaces `src/middleware.ts` with `src/proxy.ts` (`export const middl
 - Auto-detects native Windows Docker vs Docker inside WSL; spawns a hidden `wsl.exe --exec sleep infinity` keep-alive (terminated in `finally`) so WSL2 does not shut down Postgres while idle.
 
 ### Required Environment Variables (names only — see `.env.example`)
-- **PostgreSQL**: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL`
+- **PostgreSQL**: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL` (`POSTGRES_URL` / `POSTGRES_PRISMA_URL` accepted as runtime fallbacks)
 - **App URL**: `APP_URL`
 - **Google OAuth & Session**: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAIL`, `AUTH_SECRET`
 - **ImageKit**: `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_PUBLIC_KEY`, `IMAGEKIT_URL_ENDPOINT`

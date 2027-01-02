@@ -43,7 +43,7 @@
 ### Media & Infrastructure
 - **Primary Media CDN**: ImageKit (`https://ik.imagekit.io/h8gwh0hf8`) via server-only API route
 - **Legacy Media Read Compatibility**: Supabase Storage host (`evqrdlwphgtlcoafoaas.supabase.co`) retained in `next.config.ts` `remotePatterns` during transition (Supabase SDK packages have been removed)
-- **Deployment Target**: Docker container on VPS (`Dockerfile`, `docker-compose.yaml`) behind Nginx (`nginx/nginx.conf`)
+- **Deployment Targets**: Docker container on VPS (`Dockerfile`, `docker-compose.yaml`) behind Nginx (`nginx/nginx.conf`), or Vercel (Hobby/Pro) + Neon Serverless PostgreSQL (verified live on `my-pdf` preview)
 - **Local Dev Stack**: `docker-compose.local.yaml` + `dev-local.ps1` (supports native Docker and WSL Docker)
 
 ## npm Scripts
