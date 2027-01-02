@@ -1,12 +1,19 @@
 import { getDb, getPool } from "./client";
 import {
   defaultCareers,
+  defaultCvDocuments,
   defaultProfile,
   defaultProjects,
   defaultSkillCategories,
 } from "./defaults";
 import { loadEnv } from "./load-env";
-import { careers, profile, projects, skillCategories } from "./schema";
+import {
+  careers,
+  cvDocuments,
+  profile,
+  projects,
+  skillCategories,
+} from "./schema";
 
 async function seed() {
   loadEnv();
@@ -68,6 +75,16 @@ async function seed() {
       .onConflictDoNothing({ target: projects.slug })
       .returning({ slug: projects.slug });
 
+    const insertedCvs = await db
+      .insert(cvDocuments)
+      .values(
+        defaultCvDocuments.map(
+          ({ id: _id, createdAt: _c, updatedAt: _u, ...rest }) => rest
+        )
+      )
+      .onConflictDoNothing({ target: cvDocuments.slug })
+      .returning({ slug: cvDocuments.slug });
+
     console.log("Seed complete:");
     console.log(`  profile: ${insertedProfile.length} inserted (skipped existing)`);
     console.log(
@@ -78,6 +95,9 @@ async function seed() {
     );
     console.log(
       `  projects: ${insertedProjects.length}/${defaultProjects.length} inserted`
+    );
+    console.log(
+      `  cv_documents: ${insertedCvs.length}/${defaultCvDocuments.length} inserted`
     );
   } finally {
     await pool.end();

@@ -40,23 +40,31 @@ Chronological milestone history anchored to Git commits (newest first in summary
   - Added `src/app/dashboard/LatestCareer.tsx` spotlighting the latest/current role directly below `<Headline />` and above `<Skills />`.
   - Replaced free-text start/end date inputs in `CareersManager.tsx` with `<input type="date">` calendar pickers, `"Currently working here (Present)"` checkbox, and live `Display:` preview.
 
-### 6. Project Memory & Agent Docs Sync (current uncommitted update)
+### 6. Project Memory & Agent Docs Sync (`admin-page` -> merged into `dev` via PR #7)
 - Created `memories/` (`README.md`, `project-overview.md`, `architecture.md`, `decisions-and-pitfalls.md`, `progress-log.md`).
 - Synchronized `.agents/rules/`, `.agents/workflows/`, and `prompt-bank/` to match Next.js 16 + `src/proxy.ts` + PostgreSQL/Drizzle + ImageKit + Google OAuth + Nginx.
+
+### 7. Personal ATS PDF CV Builder (`my-pdf`)
+- Installed `pdf-lib` for pure TypeScript vector ATS PDF export (`src/lib/cv-pdf-generator.ts`).
+- Added `cv_documents` table and typed JSONB schema (`src/db/schema.ts`), exact scanned CV default seed (`src/db/defaults.ts`), and idempotent seeding (`src/db/seed.ts`).
+- Added CV helpers (`src/lib/cv-helpers.ts`), Zod v4 validation (`src/lib/admin-schemas.ts`), `getAdminCvDocuments` with `42P01` missing-table fallback (`src/lib/admin-data.ts`), and `saveCvDocumentAction` / `deleteCvDocumentAction` / `publishCvToProfileAction` (`src/app/admin/actions.ts`).
+- Added `/admin/cv-builder` (`src/app/admin/cv-builder/page.tsx`, `src/components/admin/cv/*`), `CV Builder` tab in `AdminNav.tsx`, `CV Versions` summary card in `src/app/admin/page.tsx`, and `"Open CV Builder"` shortcut in `ProfileEditor.tsx`.
+- Supports multiple renameable CV versions, custom `.pdf` filenames, portfolio picking (Careers, Projects as `Hidden`/`Featured`/`Compact`, Skills, Profile sync), live scaled A4 HTML preview, compiled PDF preview, fullscreen modal, instant PDF download, and 1-click Publish to Live Portfolio (`POST /api/admin/upload` → `profile.cvUrl`).
 
 ---
 
 ## Current Status
 
-- **Branch**: `admin-page` (latest pushed commit: `340e7ee`).
-- **Build & Verification**: `npm run lint` (`0` errors/warnings), `npx tsc --noEmit` (`0` errors), and `npm run build` (Next.js `16.5.3` Turbopack) all passing.
+- **Branch**: `my-pdf` (branched from `dev` at `85840aa`).
+- **Build & Verification**: `npm run lint` (`0` errors/warnings), `npx tsc --noEmit` (`0` errors), and `npm run build` (Next.js `16.5.3` Turbopack) all passing. Generated test PDF verified visually as 2-page A4 matching original layout with 4 embedded clickable URI links.
 
 ## Open / Next Steps
 
-1. Run end-to-end local smoke test with live `.env` values (Google OAuth login, ImageKit upload, CRUD across all 4 `/admin` sections, PDF & image career documentation, live demo toggle).
-2. Merge `admin-page` into `dev` and then `main` once satisfied.
-3. VPS production rollout:
+1. Run `npm run db:push` and `npm run db:seed` against PostgreSQL to create and seed `cv_documents`.
+2. Smoke test `/admin/cv-builder` end-to-end with live `.env` (saving/renaming/duplicating versions, PDF preview/download, and Publish to Portfolio).
+3. Run end-to-end local smoke test across the remaining `/admin` sections, then merge `my-pdf` into `dev` and `main`.
+4. VPS production rollout:
    - Populate production `.env` (strong `POSTGRES_PASSWORD`, `AUTH_SECRET`, live `APP_URL`, OAuth callback URI, ImageKit keys).
    - Generate `nginx/.htpasswd` and configure TLS certs for `tejofolio.xyz`.
    - Deploy via `docker compose up -d --build`, run `db:push` and `db:seed`.
-4. Optionally migrate remaining legacy Supabase Storage media assets into ImageKit and remove the Supabase hostname from `next.config.ts`.
+5. Optionally migrate remaining legacy Supabase Storage media assets into ImageKit and remove the Supabase hostname from `next.config.ts`.

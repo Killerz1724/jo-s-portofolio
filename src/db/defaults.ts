@@ -1,5 +1,6 @@
 import type {
   CareerRecord,
+  CvDocumentRecord,
   ProfileRecord,
   ProjectRecord,
   SkillCategoryRecord,
@@ -341,5 +342,319 @@ export const defaultProjects: ProjectRecord[] = [
     isPublished: true,
     createdAt: epoch,
     updatedAt: epoch,
+  },
+];
+
+export const defaultCvDocuments: CvDocumentRecord[] = [
+  {
+    id: 1,
+    name: "Default Portfolio CV",
+    slug: "default-cv",
+    fileName: "CV_Tejo_Rifqi_Hananto",
+    publishedUrl: defaultProfile.cvUrl,
+    publishedAt: epoch,
+    createdAt: epoch,
+    updatedAt: epoch,
+    data: {
+      header: {
+        fullName: "Tejo Rifqi Hananto",
+        phone: "081313568703",
+        email: "rifqihananto50@gmail.com",
+        linkedinDisplay: "linkedin.com/in/tejo-rifqi-h-56760620a",
+        linkedinUrl:
+          "https://www.linkedin.com/in/tejo-rifqi-hananto-56760620a",
+        githubUrl: "https://github.com/Killerz1724",
+        websiteUrl: "https://tejofolio.xyz",
+        location: "Kabupaten Sleman, Daerah Istimewa Yogyakarta",
+        summary:
+          "As a Biomedical Engineering fresh graduate with a strong passion for Machine Learning, Computer Science, and IT, I am eager to explore the intersection of technology and healthcare. My academic background and analytical mindset equip me to tackle challenges and innovate in these fields. I aim to leverage my interdisciplinary skills to develop impactful solutions that improve lives through advanced technology",
+      },
+      sectionVisibility: {
+        education: true,
+        work: true,
+        projects: true,
+        organisation: true,
+        skillsAndOther: true,
+      },
+      education: [
+        {
+          id: "edu-its",
+          institution: "Institut Teknologi Sepuluh Nopember",
+          location: "Surabaya",
+          degree: "Bachelor of Biomedical Engineering, 3.47/4.00",
+          dateRange: "Sep 2020 - Sep 2024",
+          included: true,
+          bullets: [
+            {
+              id: "edu-its-1",
+              text: "Project : Classification of Alzheimer's Disease using TimeDistributed-Inception-ResNet with 3D MRI Images and Implementation of Bluetooth in a Web-based Phonocardiogram to Reduce Droplet Transmission among Medical Personnel",
+              included: true,
+            },
+            {
+              id: "edu-its-2",
+              text: "Actively participates in more than 10+ campus events, such as competitions, webinars, and skills training workshops",
+              included: true,
+            },
+            {
+              id: "edu-its-3",
+              text: "Compete on a National Student Science Week Competition",
+              included: true,
+            },
+          ],
+        },
+      ],
+      workExperiences: [
+        {
+          id: "work-sea-lab",
+          sourceCareerSlug: "sea-lab",
+          organization: "Sea Labs Indonesia",
+          location: "Jakarta(on-site)",
+          role: "Internship Bootcamp",
+          dateRange: "Feb 2025 – July 2025",
+          description:
+            "Labs Bootcamp is a four-months focused training program covering the software engineering fundamentals, best coding practices on common tech stacks and tools used in the enterprise development centre, as well as near-the-job training through simulated projects by the end of the internship.",
+          included: true,
+          bullets: [
+            {
+              id: "work-sea-lab-1",
+              text: "Learned and developed dynamic responsive web interfaces using React, TypeScript, and Tailwind CSS, also learned about using modern frameworks like Nextjs in the project",
+              included: true,
+            },
+            {
+              id: "work-sea-lab-2",
+              text: "Integrated RESTful APIs to handle real-time data, ensuring seamless communication between the backend and frontend",
+              included: true,
+            },
+            {
+              id: "work-sea-lab-3",
+              text: "Have learned about optimizing frontend by monitoring performance using tools like lighthouse and bundle analyzer",
+              included: true,
+            },
+            {
+              id: "work-sea-lab-4",
+              text: "Learned and Built backend APIs with Golang, focusing on clean architecture and efficient data handling",
+              included: true,
+            },
+            {
+              id: "work-sea-lab-5",
+              text: "Worked with databases using PostgreSQL to design and query relational data models",
+              included: true,
+            },
+          ],
+        },
+        {
+          id: "work-forsikatel",
+          sourceCareerSlug: "freelance-forsikatel",
+          organization: "FORSIKATEL",
+          location: "Remote",
+          role: "Frontend Developer (Freelance)",
+          dateRange: "Feb 2025 - Mar 2025",
+          description:
+            'FORSIKATEL is "Forum Silaturahmi Istri Karyawan Telkom dan anak Perusahaan", basically an internal personal group within Telkom',
+          included: true,
+          bullets: [
+            {
+              id: "work-forsikatel-1",
+              text: "Collaborated with a team to develop a Quran recitation report web application",
+              included: true,
+            },
+            {
+              id: "work-forsikatel-2",
+              text: "Implemented and integrated a RESTful API for the registration page using Formik for form handling and submission",
+              included: true,
+            },
+            {
+              id: "work-forsikatel-3",
+              text: "Developed a circular progress bar that dynamically updates based on backend data",
+              included: true,
+            },
+            {
+              id: "work-forsikatel-4",
+              text: "Embedded YouTube videos into the application",
+              included: true,
+            },
+            {
+              id: "work-forsikatel-5",
+              text: "Integrated a carousel using Framer Motion for smooth animations",
+              included: true,
+            },
+          ],
+        },
+        {
+          id: "work-bangkit",
+          sourceCareerSlug: "bangkit-ml",
+          organization: "Bangkit Academy",
+          location: "Bandung(Remote)",
+          role: "Machine Learning Cohort",
+          dateRange: "Feb 2023 - Jul 2023",
+          description:
+            "Program that sharpen individual learning and a team-based final project. 5 months program engaging in asynchronous classes via Dicoding Academy and Coursera, with access to expert consultation through discussion forums. The program offers a Machine Learning focused material, capstone project, and preparation for global certification exams upon completion.",
+          included: true,
+          bullets: [
+            {
+              id: "work-bangkit-1",
+              text: "Achieved the TensorFlow Developer Certificate",
+              included: true,
+            },
+            {
+              id: "work-bangkit-2",
+              text: "Help designed a Nutrition Monitor AI-based app as part of a team-based project.",
+              included: true,
+            },
+            {
+              id: "work-bangkit-3",
+              text: "Scraping Nutrition value food as datasets",
+              included: true,
+            },
+          ],
+        },
+      ],
+      featuredProjects: [
+        {
+          id: "proj-tejoflow",
+          sourceProjectSlug: "tejoflow-app",
+          title: "Tejoflow App",
+          subtitle: "Full-Stack Web Application",
+          dateRange: "Aug 2025 - Sep 2025",
+          description:
+            "Tejoflow is the smart, modern e-wallet designed to keep your finances flowing with ease. Whether you’re checking your balance, tracking expenses, or transferring money, Tejoflow gives you full control in one sleek app.",
+          included: true,
+          bullets: [
+            {
+              id: "proj-tejoflow-1",
+              text: "Built a full-stack web application using Next.js, Golang, and PostgreSQL in one month.",
+              included: true,
+            },
+            {
+              id: "proj-tejoflow-2",
+              text: "Implemented server-side actions for authentication and transactions, including login, registration, top-up, and transfers.",
+              included: true,
+            },
+            {
+              id: "proj-tejoflow-3",
+              text: "Developed Next.js middleware to secure and protect routes.",
+              included: true,
+            },
+            {
+              id: "proj-tejoflow-4",
+              text: "Enhanced user experience by integrating Redux Persist, such as ensuring consistent transaction queries across pages.",
+              included: true,
+            },
+            {
+              id: "proj-tejoflow-5",
+              text: "Automated daily exchange rate refresh with a Golang cron scheduler.",
+              included: true,
+            },
+            {
+              id: "proj-tejoflow-6",
+              text: "Integrated Supabase cloud storage to support profile image uploads directly from Golang.",
+              included: true,
+            },
+            {
+              id: "proj-tejoflow-7",
+              text: "Deployed application using Docker on a VPS, ensuring scalability and reliability in a production environment.",
+              included: true,
+            },
+          ],
+        },
+      ],
+      compactProjects: [
+        {
+          id: "cproj-forsikatel",
+          sourceProjectSlug: null,
+          title: "Quran Recitation Report Web Forsikatel",
+          url: "github.com/Bismillah-Cuan-2/forsikatel-frontend/tree/dev",
+          included: true,
+        },
+        {
+          id: "cproj-nufochild",
+          sourceProjectSlug: null,
+          title: "NufoChild App",
+          url: "github.com/NufoChild/NufoChild",
+          included: true,
+        },
+        {
+          id: "cproj-bmi",
+          sourceProjectSlug: null,
+          title: "BMI Calculator Web",
+          url: "github.com/revou-fundamental-course/28-oct-24-Killerz1724",
+          included: true,
+        },
+        {
+          id: "cproj-daily-list",
+          sourceProjectSlug: null,
+          title: "Daily-List-App",
+          url: "github.com/Killerz1724/Daily-List-Ap",
+          included: true,
+        },
+        {
+          id: "cproj-keeper",
+          sourceProjectSlug: "keeper-app",
+          title: "Keeper App ReactJS",
+          url: "github.com/Killerz1724/Keeper-App",
+          included: true,
+        },
+      ],
+      organisations: [
+        {
+          id: "org-hmtb",
+          organization: "Himpunan Mahasiswa Teknik Biomedik",
+          location: "Surabaya",
+          role: "Head of Media and Information",
+          dateRange: "Mar 2022 - Dec 2023",
+          description:
+            "A student-led organization that represents and supports students within the department.",
+          included: true,
+          bullets: [
+            {
+              id: "org-hmtb-1",
+              text: "Led a team of 7 developers and executed social media focused strategies to enhance organizational. Achieve overall of 97.41% Departement target performance(50+ Number of post and 1.64% Engagement Rate on Instagram)",
+              included: true,
+            },
+          ],
+        },
+      ],
+      hardSkills: [
+        "Nextjs",
+        "ReactJs",
+        "Typescript",
+        "Tailwind",
+        "Golang",
+        "PostgresSQL",
+        "Python",
+        "Tensorflow",
+      ],
+      certifications: [
+        {
+          id: "cert-google-it",
+          title: "Google IT Automation With Python",
+          issuer: "Coursera",
+          year: "2023",
+          included: true,
+        },
+        {
+          id: "cert-tf",
+          title: "Tensorflow Developer Certificate",
+          issuer: "Tensorflow",
+          year: "2023",
+          included: true,
+        },
+        {
+          id: "cert-bangkit",
+          title: "Machine Learning",
+          issuer: "Bangkit Academy",
+          year: "2023",
+          included: true,
+        },
+        {
+          id: "cert-revou",
+          title: "Certificate Attendance of Intro to Software Engineering",
+          issuer: "RevoU",
+          year: "2024",
+          included: true,
+        },
+      ],
+      customOtherRows: [],
+    },
   },
 ];

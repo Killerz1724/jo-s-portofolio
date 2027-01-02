@@ -3,21 +3,39 @@ import "server-only";
 import { getDb } from "@/db/client";
 import {
   defaultCareers,
+  defaultCvDocuments,
   defaultProfile,
   defaultProjects,
   defaultSkillCategories,
 } from "@/db/defaults";
 import {
   careers,
+  cvDocuments,
   profile,
   projects,
   skillCategories,
   type CareerRecord,
+  type CvDocumentRecord,
   type ProfileRecord,
   type ProjectRecord,
   type SkillCategoryRecord,
 } from "@/db/schema";
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
+
+function extractPgCode(error: unknown): string | null {
+  if (!error || typeof error !== "object") return null;
+  if ("code" in error && typeof error.code === "string") return error.code;
+  if (
+    "cause" in error &&
+    error.cause &&
+    typeof error.cause === "object" &&
+    "code" in error.cause &&
+    typeof error.cause.code === "string"
+  ) {
+    return error.cause.code;
+  }
+  return null;
+}
 
 export async function getAdminProfile(): Promise<{
   data: ProfileRecord;
@@ -104,5 +122,35 @@ export async function getAdminProjects(): Promise<{
     return { data: rows, dbConnected: true };
   } catch {
     return { data: defaultProjects, dbConnected: false };
+  }
+}
+
+export async function getAdminCvDocuments(): Promise<{
+  data: CvDocumentRecord[];
+  dbConnected: boolean;
+  tableMissing?: boolean;
+}> {
+  const db = getDb();
+  if (!db) {
+    return { data: defaultCvDocuments, dbConnected: false };
+  }
+
+  try {
+    const rows = await db
+      .select()
+      .from(cvDocuments)
+      .orderBy(desc(cvDocuments.updatedAt), asc(cvDocuments.id));
+
+    return {
+      data: rows.length > 0 ? rows : defaultCvDocuments,
+      dbConnected: true,
+    };
+  } catch (error) {
+    const isMissingTable = extractPgCode(error) === "42P01";
+    return {
+      data: defaultCvDocuments,
+      dbConnected: false,
+      tableMissing: isMissingTable,
+    };
   }
 }

@@ -4,6 +4,7 @@ import {
   mdiAccountOutline,
   mdiBriefcase,
   mdiFileDocumentMultiple,
+  mdiFilePdfBox,
   mdiHammerScrewdriver,
   mdiViewDashboardOutline,
 } from "@mdi/js";
@@ -15,6 +16,7 @@ import { usePathname } from "next/navigation";
 const tabs = [
   { href: "/admin", label: "Overview", icon: mdiViewDashboardOutline },
   { href: "/admin/profile", label: "Profile & CV", icon: mdiAccountOutline },
+  { href: "/admin/cv-builder", label: "CV Builder", icon: mdiFilePdfBox },
   { href: "/admin/skills", label: "Skills", icon: mdiHammerScrewdriver },
   { href: "/admin/careers", label: "Careers", icon: mdiBriefcase },
   { href: "/admin/projects", label: "Projects", icon: mdiFileDocumentMultiple },

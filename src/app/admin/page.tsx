@@ -3,6 +3,7 @@ import MediaUploadTester from "@/components/admin/MediaUploadTester";
 import SeedDefaultsButton from "@/components/admin/SeedDefaultsButton";
 import {
   getAdminCareers,
+  getAdminCvDocuments,
   getAdminProfile,
   getAdminProjects,
   getAdminSkillCategories,
@@ -25,12 +26,14 @@ export const dynamic = "force-dynamic";
 export default async function AdminPage() {
   await requireAdminPage("/admin");
 
-  const [profileRes, skillsRes, careersRes, projectsRes] = await Promise.all([
-    getAdminProfile(),
-    getAdminSkillCategories(),
-    getAdminCareers(),
-    getAdminProjects(),
-  ]);
+  const [profileRes, skillsRes, careersRes, projectsRes, cvsRes] =
+    await Promise.all([
+      getAdminProfile(),
+      getAdminSkillCategories(),
+      getAdminCareers(),
+      getAdminProjects(),
+      getAdminCvDocuments(),
+    ]);
 
   const dbConnected =
     profileRes.dbConnected &&
@@ -43,6 +46,9 @@ export default async function AdminPage() {
   const publishedSkills = skillsRes.data.filter((s) => s.isPublished).length;
   const publishedCareers = careersRes.data.filter((c) => c.isPublished).length;
   const publishedProjects = projectsRes.data.filter((p) => p.isPublished).length;
+  const liveCvCount = cvsRes.data.filter(
+    (cv) => cv.publishedUrl && cv.publishedUrl === profileRes.data.cvUrl
+  ).length;
 
   const statusItems = [
     {
@@ -79,6 +85,12 @@ export default async function AdminPage() {
       note: profileRes.data.fullName,
     },
     {
+      href: "/admin/cv-builder",
+      label: "CV Versions",
+      value: String(cvsRes.data.length),
+      note: liveCvCount > 0 ? "1 live on site" : "ATS PDF Builder",
+    },
+    {
       href: "/admin/skills",
       label: "Skill Categories",
       value: String(skillsRes.data.length),
@@ -109,8 +121,8 @@ export default async function AdminPage() {
               Admin Overview
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400">
-              Manage Profile, Skills, Careers, and Projects with instant live
-              cache revalidation and ImageKit media uploads.
+              Manage Profile, Skills, Careers, Projects, and tailored ATS PDF CV
+              versions with instant live cache revalidation and ImageKit uploads.
             </p>
           </div>
           {dbConnected && <SeedDefaultsButton />}
@@ -153,7 +165,7 @@ export default async function AdminPage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {summaryItems.map((item) => (
           <Link
             key={item.label}

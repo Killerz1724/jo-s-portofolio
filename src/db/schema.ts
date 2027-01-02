@@ -64,6 +64,112 @@ export type ProjectRelatedLink = {
   link: string;
 };
 
+export type CvBulletItem = {
+  id: string;
+  text: string;
+  included: boolean;
+};
+
+export type CvHeaderData = {
+  fullName: string;
+  phone: string;
+  email: string;
+  linkedinDisplay: string;
+  linkedinUrl: string;
+  githubUrl: string;
+  websiteUrl: string;
+  location: string;
+  summary: string;
+};
+
+export type CvEducationEntry = {
+  id: string;
+  institution: string;
+  location: string;
+  degree: string;
+  dateRange: string;
+  bullets: CvBulletItem[];
+  included: boolean;
+};
+
+export type CvWorkEntry = {
+  id: string;
+  sourceCareerSlug?: string | null;
+  organization: string;
+  location: string;
+  role: string;
+  dateRange: string;
+  description: string;
+  bullets: CvBulletItem[];
+  included: boolean;
+};
+
+export type CvFeaturedProjectEntry = {
+  id: string;
+  sourceProjectSlug?: string | null;
+  title: string;
+  subtitle: string;
+  dateRange: string;
+  description: string;
+  bullets: CvBulletItem[];
+  included: boolean;
+};
+
+export type CvCompactProjectEntry = {
+  id: string;
+  sourceProjectSlug?: string | null;
+  title: string;
+  url: string;
+  included: boolean;
+};
+
+export type CvOrgEntry = {
+  id: string;
+  organization: string;
+  location: string;
+  role: string;
+  dateRange: string;
+  description: string;
+  bullets: CvBulletItem[];
+  included: boolean;
+};
+
+export type CvCertificationEntry = {
+  id: string;
+  title: string;
+  issuer: string;
+  year: string;
+  included: boolean;
+};
+
+export type CvCustomOtherRow = {
+  id: string;
+  label: string;
+  content: string;
+  included: boolean;
+};
+
+export type CvSectionVisibility = {
+  education: boolean;
+  work: boolean;
+  projects: boolean;
+  organisation: boolean;
+  skillsAndOther: boolean;
+};
+
+export type CvDocumentData = {
+  header: CvHeaderData;
+  sectionVisibility: CvSectionVisibility;
+  education: CvEducationEntry[];
+  workExperiences: CvWorkEntry[];
+  featuredProjects: CvFeaturedProjectEntry[];
+  compactProjects: CvCompactProjectEntry[];
+  organisations: CvOrgEntry[];
+  hardSkills: string[];
+  certifications: CvCertificationEntry[];
+  customOtherRows: CvCustomOtherRow[];
+};
+
 export const profile = pgTable("profile", {
   id: integer("id").primaryKey().default(1),
   greeting: text("greeting").notNull(),
@@ -147,6 +253,18 @@ export const projects = pgTable("projects", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const cvDocuments = pgTable("cv_documents", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  fileName: text("file_name").notNull(),
+  data: jsonb("data").$type<CvDocumentData>().notNull(),
+  publishedUrl: text("published_url"),
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export type ProfileRecord = typeof profile.$inferSelect;
 export type NewProfileRecord = typeof profile.$inferInsert;
 
@@ -158,3 +276,6 @@ export type NewCareerRecord = typeof careers.$inferInsert;
 
 export type ProjectRecord = typeof projects.$inferSelect;
 export type NewProjectRecord = typeof projects.$inferInsert;
+
+export type CvDocumentRecord = typeof cvDocuments.$inferSelect;
+export type NewCvDocumentRecord = typeof cvDocuments.$inferInsert;

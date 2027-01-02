@@ -13,8 +13,8 @@
 | Branch | Status | Notes |
 | --- | --- | --- |
 | `main` | Stable / release | Tracks `origin/main`. |
-| `dev` | Integration branch | Tracks `origin/dev` (Next.js 16 upgrade + UI/UX polish + recruiter upgrade). |
-| `admin-page` | **Active feature branch** | Tracks `origin/admin-page`, latest commit `340e7ee` (CMS, OAuth, ImageKit, PDF docs, LatestCareer, calendar date pickers). |
+| `dev` | Integration branch | Tracks `origin/dev` (Next.js 16 upgrade + UI/UX polish + recruiter upgrade + Admin CMS). |
+| `my-pdf` | **Active feature branch** | Branched from `dev` at `85840aa` (ATS PDF CV Builder with multiple renameable versions & portfolio picking). |
 
 ## Tech Stack (from `package.json`)
 
@@ -37,6 +37,7 @@
 - **Migrations & Seeding**: `drizzle-kit ^0.31.11`, `tsx ^4.23.18`
 - **Auth & Crypto**: `jose ^6.3.1` (Google JWKS verification + HS256 session JWT)
 - **Validation**: `zod ^4.6.7`
+- **PDF Generation**: `pdf-lib` (client/server pure TypeScript vector ATS PDF export matching scanned A4 CV format)
 - **Server Boundary**: `server-only ^0.0.1`
 
 ### Media & Infrastructure
@@ -70,8 +71,9 @@
 
 ### Single-Owner Admin CMS
 - **`/login`**: Google OAuth 2.0 sign-in page (double-locked behind Nginx Basic Auth in production).
-- **`/admin`**: Overview dashboard showing DB health banner (`DbOfflineBanner`), seed button (`SeedDefaultsButton`), and ImageKit upload tester (`MediaUploadTester`).
-- **`/admin/profile`**: Edit greeting, name, role, bio, proof chips, social links, photo, and CV PDF.
+- **`/admin`**: Overview dashboard showing DB health banner (`DbOfflineBanner`), seed button (`SeedDefaultsButton`), CV versions card, and ImageKit upload tester (`MediaUploadTester`).
+- **`/admin/profile`**: Edit greeting, name, role, bio, proof chips, social links, photo, and CV PDF (plus shortcut to CV Builder).
+- **`/admin/cv-builder`**: ATS-friendly A4 PDF CV Editor supporting multiple renameable versions (`cv_documents`) with custom `.pdf` filenames, portfolio picking (Careers, Projects as Featured/Compact/Hidden, Skills, Profile sync), Education/Org/Certifications sections, live scaled A4 preview + compiled `pdf-lib` PDF preview, fullscreen modal, instant PDF download, and 1-click Publish to Live Portfolio (`/api/admin/upload` → `profile.cvUrl`).
 - **`/admin/skills`**: Manage skill categories and entries (primary toggle, icon upload).
 - **`/admin/careers`**: Full CRUD with `<input type="date">` calendar pickers, `"Currently working here (Present)"` toggle, `Display:` preview, image/PDF documentation uploader, achievements, and tags.
 - **`/admin/projects`**: Full CRUD with tech stack tags, highlights, features, documentation media, dedicated `liveLink`, and `isLiveAvailable` toggle.

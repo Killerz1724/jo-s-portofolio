@@ -3,24 +3,38 @@
 import { getDb } from "@/db/client";
 import {
   defaultCareers,
+  defaultCvDocuments,
   defaultProfile,
   defaultProjects,
   defaultSkillCategories,
 } from "@/db/defaults";
-import { careers, profile, projects, skillCategories } from "@/db/schema";
+import {
+  careers,
+  cvDocuments,
+  profile,
+  projects,
+  skillCategories,
+  type CvDocumentRecord,
+} from "@/db/schema";
 import {
   careerInputSchema,
+  cvDocumentInputSchema,
   idSchema,
   profileInputSchema,
   projectInputSchema,
+  publishCvToProfileSchema,
   skillCategoryInputSchema,
+  slugify,
   toggleProjectLiveSchema,
   togglePublishSchema,
   type CareerInput,
+  type CvDocumentInput,
   type ProfileInput,
   type ProjectInput,
+  type PublishCvToProfileInput,
   type SkillCategoryInput,
 } from "@/lib/admin-schemas";
+import { sanitizePdfFileName } from "@/lib/cv-helpers";
 import {
   clearAdminSessionCookie,
   requireAdminAction,
@@ -142,6 +156,16 @@ export async function seedDefaultsAction(): Promise<ActionResult> {
       .onConflictDoNothing({ target: projects.slug })
       .returning({ slug: projects.slug });
 
+    const insertedCvs = await db
+      .insert(cvDocuments)
+      .values(
+        defaultCvDocuments.map(
+          ({ id: _id, createdAt: _c, updatedAt: _u, ...rest }) => rest
+        )
+      )
+      .onConflictDoNothing({ target: cvDocuments.slug })
+      .returning({ slug: cvDocuments.slug });
+
     revalidateTag(PORTFOLIO_TAGS.all, { expire: 0 });
     revalidateTag(PORTFOLIO_TAGS.profile, { expire: 0 });
     revalidateTag(PORTFOLIO_TAGS.skills, { expire: 0 });
@@ -154,7 +178,7 @@ export async function seedDefaultsAction(): Promise<ActionResult> {
 
     return {
       ok: true,
-      message: `Seed complete: profile +${insertedProfile.length}, skills +${insertedSkills.length}, careers +${insertedCareers.length}, projects +${insertedProjects.length}.`,
+      message: `Seed complete: profile +${insertedProfile.length}, skills +${insertedSkills.length}, careers +${insertedCareers.length}, projects +${insertedProjects.length}, cvs +${insertedCvs.length}.`,
     };
   } catch (error) {
     return {
@@ -563,6 +587,208 @@ export async function toggleProjectLiveAction(
     return {
       ok: false,
       error: formatDbError(error, "Failed to update live demo status."),
+    };
+  }
+}
+
+export type SaveCvActionResult =
+  | { ok: true; message: string; record: CvDocumentRecord }
+  | { ok: false; error: string };
+
+async function resolveUniqueCvSlug(
+  db: NonNullable<ReturnType<typeof getDb>>,
+  baseSlugInput: string
+): Promise<string> {
+  const base = (slugify(baseSlugInput) || "cv-version").slice(0, 72);
+  let candidate = base;
+  let counter = 2;
+
+  while (counter <= 50) {
+    const existing = await db
+      .select({ id: cvDocuments.id })
+      .from(cvDocuments)
+      .where(eq(cvDocuments.slug, candidate))
+      .limit(1);
+
+    if (existing.length === 0) {
+      return candidate;
+    }
+
+    const suffix = `-${counter}`;
+    candidate = `${base.slice(0, 80 - suffix.length)}${suffix}`;
+    counter += 1;
+  }
+
+  return `${base.slice(0, 68)}-${Date.now().toString(36).slice(-6)}`;
+}
+
+export async function saveCvDocumentAction(
+  input: CvDocumentInput
+): Promise<SaveCvActionResult> {
+  try {
+    await requireAdminAction();
+    const parsed = cvDocumentInputSchema.safeParse(input);
+    if (!parsed.success) {
+      return { ok: false, error: formatValidationError(parsed.error.issues) };
+    }
+
+    const db = getDb();
+    if (!db) {
+      return { ok: false, error: "Database is not connected." };
+    }
+
+    const { id, name, slug, fileName, data } = parsed.data;
+    const cleanFileName = sanitizePdfFileName(fileName);
+    const now = new Date();
+
+    if (id) {
+      const updated = await db
+        .update(cvDocuments)
+        .set({
+          name,
+          fileName: cleanFileName,
+          data,
+          updatedAt: now,
+        })
+        .where(eq(cvDocuments.id, id))
+        .returning();
+
+      if (updated.length > 0) {
+        revalidatePath("/admin", "layout");
+        revalidatePath("/admin/cv-builder", "page");
+        return {
+          ok: true,
+          message: `Saved "${name}".`,
+          record: updated[0],
+        };
+      }
+    }
+
+    const uniqueSlug = await resolveUniqueCvSlug(db, slug || name);
+    const inserted = await db
+      .insert(cvDocuments)
+      .values({
+        name,
+        slug: uniqueSlug,
+        fileName: cleanFileName,
+        data,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning();
+
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/cv-builder", "page");
+    return {
+      ok: true,
+      message: `Created "${name}".`,
+      record: inserted[0],
+    };
+  } catch (error) {
+    if (extractPgCode(error) === "42P01") {
+      return {
+        ok: false,
+        error:
+          "Table cv_documents does not exist yet. Run `npm run db:push` first (PDF download still works offline).",
+      };
+    }
+    return {
+      ok: false,
+      error: formatDbError(error, "Failed to save CV version."),
+    };
+  }
+}
+
+export async function deleteCvDocumentAction(
+  id: number
+): Promise<ActionResult> {
+  try {
+    await requireAdminAction();
+    const parsed = idSchema.safeParse(id);
+    if (!parsed.success) {
+      return { ok: false, error: formatValidationError(parsed.error.issues) };
+    }
+
+    const db = getDb();
+    if (!db) {
+      return { ok: false, error: "Database is not connected." };
+    }
+
+    await db.delete(cvDocuments).where(eq(cvDocuments.id, parsed.data));
+    revalidatePath("/admin", "layout");
+    revalidatePath("/admin/cv-builder", "page");
+    return { ok: true, message: "CV version deleted." };
+  } catch (error) {
+    return {
+      ok: false,
+      error: formatDbError(error, "Failed to delete CV version."),
+    };
+  }
+}
+
+export async function publishCvToProfileAction(
+  input: PublishCvToProfileInput
+): Promise<ActionResult> {
+  try {
+    await requireAdminAction();
+    const parsed = publishCvToProfileSchema.safeParse(input);
+    if (!parsed.success) {
+      return { ok: false, error: formatValidationError(parsed.error.issues) };
+    }
+
+    const db = getDb();
+    if (!db) {
+      return { ok: false, error: "Database is not connected." };
+    }
+
+    const now = new Date();
+    const { cvId, cvUrl } = parsed.data;
+
+    await db
+      .insert(profile)
+      .values({
+        id: 1,
+        greeting: defaultProfile.greeting,
+        fullName: defaultProfile.fullName,
+        roleSubtitle: defaultProfile.roleSubtitle,
+        bio: defaultProfile.bio,
+        photoUrl: defaultProfile.photoUrl,
+        cvUrl,
+        proofChips: defaultProfile.proofChips,
+        linkedinUrl: defaultProfile.linkedinUrl,
+        githubUrl: defaultProfile.githubUrl,
+        email: defaultProfile.email,
+        whatsappUrl: defaultProfile.whatsappUrl,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: profile.id,
+        set: { cvUrl, updatedAt: now },
+      });
+
+    if (cvId) {
+      try {
+        await db
+          .update(cvDocuments)
+          .set({ publishedUrl: cvUrl, publishedAt: now, updatedAt: now })
+          .where(eq(cvDocuments.id, cvId));
+      } catch (error) {
+        if (extractPgCode(error) !== "42P01") {
+          throw error;
+        }
+      }
+    }
+
+    revalidatePortfolio(PORTFOLIO_TAGS.profile);
+    revalidatePath("/admin/cv-builder", "page");
+    return {
+      ok: true,
+      message: "Published CV to live portfolio! \"See My CV\" now points to this PDF.",
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      error: formatDbError(error, "Failed to update live profile CV URL."),
     };
   }
 }

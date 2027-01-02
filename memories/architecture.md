@@ -34,17 +34,18 @@ Next.js 16 replaces `src/middleware.ts` with `src/proxy.ts` (`export const middl
   - `src/app/api/admin/upload/route.ts`
   - `src/app/admin/layout.tsx`, `src/app/admin/page.tsx`
   - `src/app/admin/profile/page.tsx`
+  - `src/app/admin/cv-builder/page.tsx`
   - `src/app/admin/skills/page.tsx`
   - `src/app/admin/careers/page.tsx`
   - `src/app/admin/projects/page.tsx`
-  - `src/app/admin/actions.ts` (all CRUD Server Actions)
+  - `src/app/admin/actions.ts` (all CRUD Server Actions, plus CV Builder save/delete/publish actions)
 
 ---
 
 ## 2. Database & Data Access Layer
 
 ### PostgreSQL Schema (`src/db/schema.ts`)
-4 Drizzle tables:
+5 Drizzle tables:
 
 | Table | Key Columns | JSONB / Special Fields |
 | --- | --- | --- |
@@ -52,6 +53,7 @@ Next.js 16 replaces `src/middleware.ts` with `src/proxy.ts` (`export const middl
 | `skill_categories` | `id` (serial), `slug` (unique), `title`, `subtitle`, `icon_key` (`code \| database \| brain \| wrench`), `sort_order`, `is_published`, `updated_at` | `skills` (`SkillEntry[]`) |
 | `careers` | `id` (serial), `slug` (unique), `title`, `position`, `logo_url`, `logo_alt`, `start_date`, `end_date`, `description`, `sort_order`, `is_published`, `created_at`, `updated_at` | `achievements`, `additional_sections`, `tags`, `documentations` (`CareerDocumentation[]` with optional `type?: "image" \| "pdf"`), `related_links` |
 | `projects` | `id` (serial), `slug` (unique), `title`, `thumbnail_url`, `description`, `live_link`, `is_live_available` (boolean default `true`), `sort_order`, `is_published`, `created_at`, `updated_at` | `tech_stack`, `highlights`, `features`, `documentation` (`ProjectDocumentation[]`), `related_links` |
+| `cv_documents` | `id` (serial), `name`, `slug` (unique), `file_name`, `published_url`, `published_at`, `created_at`, `updated_at` | `data` (`CvDocumentData` — header, visibility, education, work, featured/compact projects, organisations, skills, certifications, custom rows) |
 
 ### Supporting DB Files
 - `src/db/client.ts`: `pg.Pool` singleton with `pool.on("error", ...)` listener so transient WSL/DB disconnects do not crash the Node process.

@@ -21,8 +21,8 @@ export function getPool(): Pool | null {
   if (!cache.pool) {
     const pool = new Pool({
       connectionString,
-      max: 10,
-      connectionTimeoutMillis: 3000,
+      max: process.env.VERCEL ? 5 : 10,
+      connectionTimeoutMillis: 10_000,
     });
     pool.on("error", () => {
       // Prevent unhandled error events from idle connection drops during DB restarts.
