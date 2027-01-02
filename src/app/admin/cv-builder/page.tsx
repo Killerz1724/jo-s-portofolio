@@ -31,10 +31,18 @@ export default async function AdminCvBuilderPage() {
     careersRes.dbConnected &&
     projectsRes.dbConnected &&
     cvsRes.dbConnected;
+  const dbError =
+    profileRes.dbError ||
+    skillsRes.dbError ||
+    careersRes.dbError ||
+    projectsRes.dbError ||
+    cvsRes.dbError;
 
   return (
     <div className="flex flex-col gap-5 w-full">
-      {!dbConnected && !cvsRes.tableMissing && <DbOfflineBanner />}
+      {!dbConnected && !cvsRes.tableMissing && (
+        <DbOfflineBanner detail={dbError} />
+      )}
       {cvsRes.tableMissing && (
         <div
           role="alert"

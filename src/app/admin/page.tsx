@@ -40,6 +40,12 @@ export default async function AdminPage() {
     skillsRes.dbConnected &&
     careersRes.dbConnected &&
     projectsRes.dbConnected;
+  const dbError =
+    profileRes.dbError ||
+    skillsRes.dbError ||
+    careersRes.dbError ||
+    projectsRes.dbError ||
+    cvsRes.dbError;
   const authReady = isAuthConfigured();
   const imageKitReady = isImageKitConfigured();
 
@@ -64,7 +70,9 @@ export default async function AdminPage() {
       ok: dbConnected,
       detail: dbConnected
         ? "Connected and responding"
-        : "Offline — serving static fallback data",
+        : dbError
+          ? `Offline — ${dbError}`
+          : "Offline — serving static fallback data",
       icon: mdiDatabaseCheck,
     },
     {
@@ -112,7 +120,7 @@ export default async function AdminPage() {
 
   return (
     <div className="flex flex-col gap-6 w-full">
-      {!dbConnected && <DbOfflineBanner />}
+      {!dbConnected && <DbOfflineBanner detail={dbError} />}
 
       <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">

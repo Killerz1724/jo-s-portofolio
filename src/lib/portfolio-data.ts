@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getDb } from "@/db/client";
+import { formatSafeDbError, getDb, hasDatabaseUrl } from "@/db/client";
 import {
   defaultCareers,
   defaultProfile,
@@ -105,12 +105,13 @@ const fetchProjectsCached = unstable_cache(
 );
 
 export async function getProfile(): Promise<ProfileRecord> {
-  if (!process.env.DATABASE_URL) return defaultProfile;
+  if (!hasDatabaseUrl()) return defaultProfile;
 
   try {
     const row = await fetchProfileCached();
     return row ?? defaultProfile;
-  } catch {
+  } catch (error) {
+    console.error("[portfolio-data:profile]", formatSafeDbError(error));
     return defaultProfile;
   }
 }
@@ -118,23 +119,25 @@ export async function getProfile(): Promise<ProfileRecord> {
 export async function getPublishedSkillCategories(): Promise<
   SkillCategoryRecord[]
 > {
-  if (!process.env.DATABASE_URL) return defaultSkillCategories;
+  if (!hasDatabaseUrl()) return defaultSkillCategories;
 
   try {
     const rows = await fetchSkillCategoriesCached();
     return rows.length > 0 ? rows : defaultSkillCategories;
-  } catch {
+  } catch (error) {
+    console.error("[portfolio-data:skills]", formatSafeDbError(error));
     return defaultSkillCategories;
   }
 }
 
 export async function getPublishedCareers(): Promise<CareerRecord[]> {
-  if (!process.env.DATABASE_URL) return defaultCareers;
+  if (!hasDatabaseUrl()) return defaultCareers;
 
   try {
     const rows = await fetchCareersCached();
     return rows.length > 0 ? rows : defaultCareers;
-  } catch {
+  } catch (error) {
+    console.error("[portfolio-data:careers]", formatSafeDbError(error));
     return defaultCareers;
   }
 }
@@ -147,12 +150,13 @@ export async function getPublishedCareerBySlug(
 }
 
 export async function getPublishedProjects(): Promise<ProjectRecord[]> {
-  if (!process.env.DATABASE_URL) return defaultProjects;
+  if (!hasDatabaseUrl()) return defaultProjects;
 
   try {
     const rows = await fetchProjectsCached();
     return rows.length > 0 ? rows : defaultProjects;
-  } catch {
+  } catch (error) {
+    console.error("[portfolio-data:projects]", formatSafeDbError(error));
     return defaultProjects;
   }
 }

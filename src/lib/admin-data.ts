@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getDb } from "@/db/client";
+import { formatSafeDbError, getDb } from "@/db/client";
 import {
   defaultCareers,
   defaultCvDocuments,
@@ -22,6 +22,9 @@ import {
 } from "@/db/schema";
 import { asc, desc, eq } from "drizzle-orm";
 
+const MISSING_DB_ENV_ERROR =
+  "Missing DATABASE_URL / POSTGRES_URL environment variable for this environment (check Preview vs Production scope in Vercel).";
+
 function extractPgCode(error: unknown): string | null {
   if (!error || typeof error !== "object") return null;
   if ("code" in error && typeof error.code === "string") return error.code;
@@ -40,10 +43,15 @@ function extractPgCode(error: unknown): string | null {
 export async function getAdminProfile(): Promise<{
   data: ProfileRecord;
   dbConnected: boolean;
+  dbError?: string;
 }> {
   const db = getDb();
   if (!db) {
-    return { data: defaultProfile, dbConnected: false };
+    return {
+      data: defaultProfile,
+      dbConnected: false,
+      dbError: MISSING_DB_ENV_ERROR,
+    };
   }
 
   try {
@@ -57,18 +65,25 @@ export async function getAdminProfile(): Promise<{
       data: rows[0] ?? defaultProfile,
       dbConnected: true,
     };
-  } catch {
-    return { data: defaultProfile, dbConnected: false };
+  } catch (error) {
+    const safeReason = formatSafeDbError(error);
+    console.error("[admin-data:profile]", safeReason);
+    return { data: defaultProfile, dbConnected: false, dbError: safeReason };
   }
 }
 
 export async function getAdminSkillCategories(): Promise<{
   data: SkillCategoryRecord[];
   dbConnected: boolean;
+  dbError?: string;
 }> {
   const db = getDb();
   if (!db) {
-    return { data: defaultSkillCategories, dbConnected: false };
+    return {
+      data: defaultSkillCategories,
+      dbConnected: false,
+      dbError: MISSING_DB_ENV_ERROR,
+    };
   }
 
   try {
@@ -78,18 +93,29 @@ export async function getAdminSkillCategories(): Promise<{
       .orderBy(asc(skillCategories.sortOrder), asc(skillCategories.id));
 
     return { data: rows, dbConnected: true };
-  } catch {
-    return { data: defaultSkillCategories, dbConnected: false };
+  } catch (error) {
+    const safeReason = formatSafeDbError(error);
+    console.error("[admin-data:skills]", safeReason);
+    return {
+      data: defaultSkillCategories,
+      dbConnected: false,
+      dbError: safeReason,
+    };
   }
 }
 
 export async function getAdminCareers(): Promise<{
   data: CareerRecord[];
   dbConnected: boolean;
+  dbError?: string;
 }> {
   const db = getDb();
   if (!db) {
-    return { data: defaultCareers, dbConnected: false };
+    return {
+      data: defaultCareers,
+      dbConnected: false,
+      dbError: MISSING_DB_ENV_ERROR,
+    };
   }
 
   try {
@@ -99,18 +125,25 @@ export async function getAdminCareers(): Promise<{
       .orderBy(asc(careers.sortOrder), asc(careers.id));
 
     return { data: rows, dbConnected: true };
-  } catch {
-    return { data: defaultCareers, dbConnected: false };
+  } catch (error) {
+    const safeReason = formatSafeDbError(error);
+    console.error("[admin-data:careers]", safeReason);
+    return { data: defaultCareers, dbConnected: false, dbError: safeReason };
   }
 }
 
 export async function getAdminProjects(): Promise<{
   data: ProjectRecord[];
   dbConnected: boolean;
+  dbError?: string;
 }> {
   const db = getDb();
   if (!db) {
-    return { data: defaultProjects, dbConnected: false };
+    return {
+      data: defaultProjects,
+      dbConnected: false,
+      dbError: MISSING_DB_ENV_ERROR,
+    };
   }
 
   try {
@@ -120,8 +153,10 @@ export async function getAdminProjects(): Promise<{
       .orderBy(asc(projects.sortOrder), asc(projects.id));
 
     return { data: rows, dbConnected: true };
-  } catch {
-    return { data: defaultProjects, dbConnected: false };
+  } catch (error) {
+    const safeReason = formatSafeDbError(error);
+    console.error("[admin-data:projects]", safeReason);
+    return { data: defaultProjects, dbConnected: false, dbError: safeReason };
   }
 }
 
@@ -129,10 +164,15 @@ export async function getAdminCvDocuments(): Promise<{
   data: CvDocumentRecord[];
   dbConnected: boolean;
   tableMissing?: boolean;
+  dbError?: string;
 }> {
   const db = getDb();
   if (!db) {
-    return { data: defaultCvDocuments, dbConnected: false };
+    return {
+      data: defaultCvDocuments,
+      dbConnected: false,
+      dbError: MISSING_DB_ENV_ERROR,
+    };
   }
 
   try {
@@ -147,10 +187,13 @@ export async function getAdminCvDocuments(): Promise<{
     };
   } catch (error) {
     const isMissingTable = extractPgCode(error) === "42P01";
+    const safeReason = formatSafeDbError(error);
+    console.error("[admin-data:cv-documents]", safeReason);
     return {
       data: defaultCvDocuments,
       dbConnected: false,
       tableMissing: isMissingTable,
+      dbError: safeReason,
     };
   }
 }

@@ -7,11 +7,11 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminProfilePage() {
   await requireAdminPage("/admin/profile");
-  const { data, dbConnected } = await getAdminProfile();
+  const { data, dbConnected, dbError } = await getAdminProfile();
 
   return (
     <div className="flex flex-col gap-5 w-full">
-      {!dbConnected && <DbOfflineBanner />}
+      {!dbConnected && <DbOfflineBanner detail={dbError} />}
       <ProfileEditor initialProfile={data} dbConnected={dbConnected} />
     </div>
   );
